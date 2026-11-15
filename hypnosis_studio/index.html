@@ -1,18 +1,25 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Hypnosis Studio</title>
 
 <style>
+
+/* =====================================
+   GLOBAL SETTINGS
+===================================== */
+
 :root {
-    --glow: #00ff66;
-    --bg: #101510;
-    --panel: #19221c;
-    --border: #315c3c;
-    --text: #e5ffe9;
+    --pulse-color: #00aaff;
+    --pulse-speed: 3s;
+    --pulse-brightness: 1;
+    --background-color: #10131a;
+    --panel-color: #191f2b;
+    --text-color: #ffffff;
 }
 
 * {
@@ -21,1154 +28,1495 @@
 
 body {
     margin: 0;
-    padding: 8px;
-    background: var(--bg);
-    color: var(--text);
+    padding: 10px;
+    background: var(--background-color);
+    color: var(--text-color);
     font-family: Arial, sans-serif;
     font-size: 13px;
+    overflow-x: hidden;
     transition: background 0.3s;
 }
 
+body.pulse-background {
+    animation: backgroundPulse var(--pulse-speed) infinite alternate;
+}
+
+@keyframes backgroundPulse {
+    from {
+        background-color: var(--background-color);
+    }
+
+    to {
+        background-color: var(--pulse-color);
+    }
+}
+
+@keyframes borderPulse {
+    from {
+        border-color: #343b49;
+        box-shadow: 0 0 2px transparent;
+    }
+
+    to {
+        border-color: var(--pulse-color);
+        box-shadow: 0 0 12px var(--pulse-color);
+    }
+}
+
 button, input, select, textarea {
-    font: inherit;
+    font-family: inherit;
 }
 
 button {
     cursor: pointer;
-    border: 1px solid var(--border);
+    border: 1px solid #444d5d;
     border-radius: 5px;
-    padding: 6px 9px;
+    background: #293244;
     color: white;
-    background: #26372b;
+    padding: 7px 10px;
+    font-size: 12px;
 }
 
 button:hover {
-    background: #3b6545;
-    border-color: var(--glow);
+    background: #40516d;
 }
 
-button.active {
-    background: var(--glow);
+button:active {
+    background: var(--pulse-color);
     color: black;
 }
 
+button.active {
+    border-color: var(--pulse-color);
+    background: #36465c;
+}
+
 input, select, textarea {
-    background: #0b110d;
+    background: #111722;
     color: white;
-    border: 1px solid var(--border);
-    border-radius: 5px;
+    border: 1px solid #465166;
+    border-radius: 4px;
     padding: 6px;
+    font-size: 12px;
 }
 
-h3 {
+input[type="range"] {
+    padding: 0;
+    accent-color: var(--pulse-color);
+}
+
+label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+h1 {
+    font-size: 19px;
+    margin: 0;
+    letter-spacing: 2px;
+}
+
+h2 {
+    font-size: 13px;
     margin: 0 0 8px;
-    font-size: 14px;
-    color: var(--glow);
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 9px;
-    min-width: 0;
-    box-shadow: 0 0 5px #000;
+small {
+    color: #aab5c7;
 }
 
-#studio {
-    display: grid;
-    grid-template-columns: 230px minmax(250px, 1fr) 260px;
-    grid-template-rows: auto auto;
-    gap: 8px;
-    max-width: 1500px;
-    margin: auto;
-}
+/* =====================================
+   HEADER
+===================================== */
 
-#header {
-    grid-column: 1 / -1;
+.header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
-    padding: 7px 12px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    background: var(--panel-color);
+    border: 1px solid #343b49;
     border-radius: 7px;
 }
 
-#header h1 {
-    font-size: 19px;
-    letter-spacing: 2px;
-    color: var(--glow);
-    margin: 0;
-}
-
-#left, #center, #right {
+.header-left {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 0;
+    align-items: center;
+    gap: 12px;
 }
 
-.file-list {
+.header-right {
     display: flex;
-    flex-direction: column;
-    gap: 5px;
-    overflow-y: auto;
-    max-height: 205px;
-    padding: 3px;
-}
-
-.file-btn {
-    text-align: left;
-    overflow-wrap: anywhere;
-    width: 100%;
-}
-
-.file-btn.playing {
-    border-color: var(--glow);
-    box-shadow: 0 0 8px var(--glow);
-}
-
-.controls {
-    display: flex;
+    gap: 6px;
     flex-wrap: wrap;
-    gap: 5px;
-    align-items: center;
 }
 
-.controls label {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+/* =====================================
+   MAIN GRID
+===================================== */
+
+.studio {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr)
+                           minmax(240px, 1.5fr)
+                           minmax(210px, 1fr);
+    gap: 9px;
+    align-items: stretch;
 }
 
-.controls input[type="range"] {
-    width: 85px;
-    padding: 0;
-}
-
-#script {
-    width: 100%;
-    height: 235px;
-    resize: vertical;
-    line-height: 1.5;
-    font-family: Consolas, monospace;
-}
-
-#voice {
-    flex: 1;
-    min-width: 100px;
-}
-
-.status {
-    color: var(--glow);
-    font-size: 11px;
-    min-height: 15px;
-}
-
-.small {
-    font-size: 11px;
-    color: #a9c9ad;
-}
-
-.color-btn {
-    min-width: 48px;
-}
-
-#musicFile {
-    width: 100%;
-    font-size: 11px;
-}
-
-#window {
-    position: fixed;
-    top: 85px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(560px, 85vw);
-    height: min(390px, 65vh);
-    min-width: 230px;
-    min-height: 140px;
-    z-index: 1000;
-    background: #080b09;
-    border: 2px solid var(--glow);
-    border-radius: 9px;
-    box-shadow: 0 0 18px var(--glow);
+.column {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    gap: 9px;
+    min-width: 0;
 }
 
-#window.hidden {
-    display: none;
+/* =====================================
+   PANELS
+===================================== */
+
+.panel {
+    background: var(--panel-color);
+    border: 1px solid #343b49;
+    border-radius: 7px;
+    padding: 10px;
+    min-width: 0;
+    animation: borderPulse var(--pulse-speed) infinite alternate;
 }
 
-#window.maximized {
-    left: 8px;
-    top: 8px;
-    transform: none;
-    width: calc(100vw - 16px);
-    height: calc(100vh - 16px);
-}
-
-#window.minimized {
-    height: 32px !important;
-    min-height: 32px;
-    width: 230px !important;
-}
-
-#windowHeader {
-    height: 32px;
-    flex-shrink: 0;
+.panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 3px 7px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--glow);
-    cursor: move;
-    user-select: none;
+    gap: 5px;
+    margin-bottom: 8px;
 }
 
-#windowHeader strong {
-    color: var(--glow);
-    font-size: 12px;
+.panel-content {
+    overflow-y: auto;
+    max-height: 195px;
+    padding-right: 3px;
 }
 
-.window-actions {
-    display: flex;
-    gap: 3px;
+.panel-content::-webkit-scrollbar {
+    width: 6px;
 }
 
-.window-actions button {
-    padding: 2px 7px;
-    font-size: 12px;
+.panel-content::-webkit-scrollbar-thumb {
+    background: #52617a;
+    border-radius: 10px;
 }
 
-#visualContent {
-    flex: 1;
-    min-height: 0;
+.file-button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.file-button::before {
+    content: "▶ ";
+    color: #9fcaff;
+}
+
+.file-button.playing {
+    background: #17634b;
+}
+
+/* =====================================
+   VISUAL DISPLAY
+===================================== */
+
+.visual-placeholder {
+    height: 190px;
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
-    background: black;
-}
-
-#visualContent img,
-#visualContent video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-#visualPlaceholder {
-    color: #68816e;
     text-align: center;
-    padding: 20px;
+    background: #080b11;
+    border: 1px solid #394354;
+    border-radius: 5px;
+    color: #718096;
+    padding: 10px;
 }
 
-#window.minimized #visualContent {
-    display: none;
+.visual-info {
+    margin-top: 7px;
+    overflow-wrap: anywhere;
 }
 
-#window.minimized .window-actions {
-    margin-left: auto;
+/* =====================================
+   TTS EDITOR
+===================================== */
+
+textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 180px;
+    line-height: 1.5;
 }
 
-#windowFooter {
-    padding: 4px 8px;
+.tts-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 7px;
+}
+
+.tts-settings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.tts-settings label {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+}
+
+.tts-settings select {
+    width: 100%;
+}
+
+.status {
+    margin-top: 7px;
+    padding: 6px;
+    background: #0d1420;
+    border-radius: 4px;
+    color: #9ecaff;
+    min-height: 26px;
+}
+
+/* =====================================
+   COLOR CONTROLS
+===================================== */
+
+.color-buttons {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.color-button {
+    flex: 1;
+    min-width: 48px;
+}
+
+.yellow { background: #aa8511; }
+.green  { background: #16754b; }
+.blue   { background: #175c9b; }
+.red    { background: #a83232; }
+
+.color-button.selected {
+    outline: 2px solid white;
+}
+
+.control-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin: 9px 0;
+}
+
+.control-row input[type="range"] {
+    width: 110px;
+}
+
+.control-row select {
+    max-width: 125px;
+}
+
+/* =====================================
+   MUSIC PLAYER
+===================================== */
+
+.music-controls {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.music-volume {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+}
+
+.music-volume input {
+    flex: 1;
+}
+
+/* =====================================
+   FOOTER
+===================================== */
+
+.footer {
+    text-align: center;
+    margin-top: 9px;
+    padding: 6px;
+    color: #758197;
     font-size: 10px;
-    background: var(--panel);
-    color: #b5d5bb;
-    border-top: 1px solid var(--border);
 }
 
-#window.minimized #windowFooter {
-    display: none;
-}
+/* =====================================
+   MOBILE LAYOUT
+===================================== */
 
-@keyframes pulse {
-    0%, 100% {
-        box-shadow: 0 0 3px var(--glow);
-        border-color: var(--border);
-    }
-    50% {
-        box-shadow: 0 0 15px var(--glow);
-        border-color: var(--glow);
-    }
-}
+@media (max-width: 850px) {
 
-body.pulsing .panel,
-body.pulsing #header,
-body.pulsing #window {
-    animation: pulse var(--pulse-speed, 2s) infinite ease-in-out;
-}
-
-@media(max-width: 850px) {
-    #studio {
+    .studio {
         grid-template-columns: 1fr 1fr;
     }
 
-    #header {
-        grid-column: 1 / -1;
+    .center-column {
+        grid-column: span 2;
+        grid-row: 1;
     }
 
-    #center {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    #left, #right {
-        grid-row: 3;
-    }
-
-    .file-list {
-        max-height: 170px;
-    }
 }
 
-@media(max-width: 520px) {
-    #studio {
+@media (max-width: 550px) {
+
+    .studio {
         grid-template-columns: 1fr;
     }
 
-    #header, #center {
-        grid-column: 1;
-    }
-
-    #left, #right {
+    .center-column {
+        grid-column: auto;
         grid-row: auto;
     }
+
+    .header {
+        align-items: flex-start;
+    }
+
 }
+
 </style>
 </head>
 
-<body>
+<body class="pulse-background">
 
-<div id="studio">
+<!-- =====================================
+     HEADER
+===================================== -->
 
-    <!-- HEADER -->
-    <header id="header">
-        <h1>✧ HYPNOSIS STUDIO ✧</h1>
+<div class="header">
 
-        <div class="controls">
-            <button onclick="document.getElementById('folderPicker').click()">
-                📁 Load SAMPLES
-            </button>
+    <div class="header-left">
+        <h1>HYPNOSIS STUDIO</h1>
+        <small>CONTROL CENTER</small>
+    </div>
 
-            <input type="file" id="folderPicker"
-                webkitdirectory multiple hidden>
+    <div class="header-right">
 
-            <button onclick="toggleWindow()">
-                🖥 Visual Window
-            </button>
-        </div>
-    </header>
+        <button onclick="document.getElementById('folderInput').click()">
+            📁 LOAD SAMPLES
+        </button>
 
-    <!-- LEFT COLUMN -->
-    <div id="left">
-
-        <!-- AUDIO SOUND BOARD -->
-        <section class="panel">
-            <h3>🔊 AUDIO SOUNDBOARD</h3>
-
-            <div class="controls">
-                <button onclick="stopAllAudio()">⏹ Stop All</button>
-                <span class="small" id="audioCount">0 audio files</span>
-            </div>
-
-            <div id="audioList" class="file-list">
-                <span class="small">Load your SAMPLES folder.</span>
-            </div>
-        </section>
-
-        <!-- VISUAL LIBRARY -->
-        <section class="panel">
-            <h3>🌀 VISUAL LIBRARY</h3>
-
-            <span class="small" id="visualCount">0 visual files</span>
-
-            <div id="visualList" class="file-list">
-                <span class="small">Visual files will appear here.</span>
-            </div>
-        </section>
+        <button onclick="openVisualWindow()">
+            🖥 VISUAL WINDOW
+        </button>
 
     </div>
 
-    <!-- CENTER COLUMN -->
-    <div id="center">
+</div>
 
-        <!-- TTS -->
-        <section class="panel">
-            <h3>🗣 TEXT TO SPEECH / SCRIPT</h3>
 
-            <textarea id="script" spellcheck="false"
-                placeholder="Enter your hypnosis script here...
+<!-- Folder selection -->
+
+<input
+    type="file"
+    id="folderInput"
+    webkitdirectory
+    directory
+    multiple
+    hidden
+    onchange="loadSamples(this.files)"
+>
+
+
+<!-- =====================================
+     MAIN STUDIO
+===================================== -->
+
+<div class="studio">
+
+
+<!-- =====================================
+     LEFT COLUMN
+===================================== -->
+
+<div class="column">
+
+
+    <!-- SOUND BOARD -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>🔊 Soundboard</h2>
+
+            <small id="audioCount">0 files</small>
+
+        </div>
+
+        <div class="panel-content" id="audioButtons">
+
+            <small>
+                Load the SAMPLES folder to populate this panel.
+            </small>
+
+        </div>
+
+    </section>
+
+
+    <!-- VISUAL LIBRARY -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>🌀 Visual Library</h2>
+
+            <small id="visualCount">0 files</small>
+
+        </div>
+
+        <div class="panel-content" id="visualButtons">
+
+            <small>
+                Visual files will appear here.
+            </small>
+
+        </div>
+
+        <div class="visual-info">
+
+            <small id="currentVisual">
+                No visual selected.
+            </small>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<!-- =====================================
+     CENTER COLUMN
+===================================== -->
+
+<div class="column center-column">
+
+
+    <!-- TTS PANEL -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>🗣 Text To Speech</h2>
+
+            <small>Script Reader</small>
+
+        </div>
+
+
+        <textarea
+            id="scriptText"
+            spellcheck="false"
+            placeholder="Type or paste your hypnosis script here...
 
 Example:
 
-Relax your body.
+Relax and become comfortable.
 
-<BELL>
+<INTRO>
+
+Take a deep breath.
 
 <SLEEP 5>
 
-Allow yourself to drift deeper.
+And relax even further.
 
-<CHIME>
+<RELAXATION>
 
-Continue relaxing..."></textarea>
+<SLEEP 10>
 
-            <div class="controls" style="margin-top:7px">
-                <button onclick="startSpeech()">▶ Speak</button>
-                <button onclick="pauseSpeech()">⏸ Pause</button>
-                <button onclick="resumeSpeech()">⏯ Resume</button>
-                <button onclick="stopSpeech()">⏹ Stop</button>
-            </div>
+Very good..."
+        ></textarea>
 
-            <div class="controls" style="margin-top:7px">
-                <label>Voice:
-                    <select id="voice"></select>
-                </label>
-            </div>
 
-            <div class="controls" style="margin-top:7px">
-                <label>Speed
-                    <input id="rate" type="range"
-                        min="0.5" max="2" step="0.1" value="0.85">
-                    <span id="rateValue">0.85</span>
-                </label>
+        <div class="tts-controls">
 
-                <label>Pitch
-                    <input id="pitch" type="range"
-                        min="0" max="2" step="0.1" value="1">
-                    <span id="pitchValue">1</span>
-                </label>
-            </div>
+            <button onclick="startTTS()">
+                ▶ START
+            </button>
 
-            <div class="status" id="speechStatus">Ready.</div>
+            <button onclick="pauseTTS()">
+                ⏸ PAUSE
+            </button>
 
-            <div class="small">
-                Commands: &lt;BUTTON NAME&gt; and &lt;SLEEP 5&gt;.
-                Button names match the sample filename without its extension.
-            </div>
-        </section>
+            <button onclick="resumeTTS()">
+                ▶ RESUME
+            </button>
 
-        <!-- COLOR CONTROLS -->
-        <section class="panel">
-            <h3>🎨 ENVIRONMENT / PULSE CONTROLS</h3>
+            <button onclick="stopTTS()">
+                ■ STOP
+            </button>
 
-            <div class="controls">
-                <button class="color-btn" onclick="setColor('green')">
-                    🟢 Green
-                </button>
+        </div>
 
-                <button class="color-btn" onclick="setColor('blue')">
-                    🔵 Blue
-                </button>
 
-                <button class="color-btn" onclick="setColor('red')">
-                    🔴 Red
-                </button>
-            </div>
+        <div class="tts-settings">
 
-            <div class="controls" style="margin-top:8px">
-                <button onclick="togglePulse()" id="pulseButton">
-                    ✨ Pulse ON/OFF
-                </button>
+            <label>
 
-                <label>Pulse speed
-                    <input type="range" id="pulseSpeed"
-                        min="0.5" max="6" step="0.5" value="2">
-                    <span id="pulseValue">2s</span>
-                </label>
-            </div>
-        </section>
+                Voice
 
-    </div>
+                <select id="voiceSelect">
+                    <option value="">System Default</option>
+                </select>
 
-    <!-- RIGHT COLUMN -->
-    <div id="right">
+            </label>
 
-        <!-- AMBIENT MUSIC -->
-        <section class="panel">
-            <h3>🎵 AMBIENT BACKGROUND MUSIC</h3>
 
-            <input type="file" id="musicFile"
-                accept="audio/*">
+            <label>
 
-            <div class="controls" style="margin-top:8px">
-                <button onclick="music.play()">▶ Play</button>
-                <button onclick="music.pause()">⏸ Pause</button>
-                <button onclick="stopMusic()">⏹ Stop</button>
-            </div>
+                Speech Rate
 
-            <div class="controls" style="margin-top:8px">
-                <label>
-                    Volume
-                    <input type="range" id="musicVolume"
-                        min="0" max="1" step="0.01" value="0.35">
-                </label>
-            </div>
+                <input
+                    type="range"
+                    id="speechRate"
+                    min="0.5"
+                    max="2"
+                    step="0.1"
+                    value="1"
+                >
 
-            <div class="controls" style="margin-top:8px">
-                <label>
-                    <input type="checkbox" id="musicLoop" checked>
-                    Loop music
-                </label>
-            </div>
+            </label>
 
-            <div class="status" id="musicStatus">
-                No music loaded.
-            </div>
-        </section>
 
-        <!-- MASTER CONTROLS -->
-        <section class="panel">
-            <h3>⚙ STUDIO CONTROLS</h3>
+            <label>
 
-            <div class="controls">
-                <button onclick="stopAllAudio()">🔇 Stop Audio</button>
-                <button onclick="stopSpeech()">🗣 Stop TTS</button>
-            </div>
+                Pitch
 
-            <div class="controls" style="margin-top:7px">
-                <button onclick="stopMusic()">🎵 Stop Music</button>
-                <button onclick="clearVisual()">🖼 Clear Visual</button>
-            </div>
+                <input
+                    type="range"
+                    id="speechPitch"
+                    min="0"
+                    max="2"
+                    step="0.1"
+                    value="1"
+                >
 
-            <div class="controls" style="margin-top:7px">
-                <button onclick="openWindow()">🖥 Open Window</button>
-                <button onclick="resetWindow()">↗ Reset Window</button>
-            </div>
-        </section>
+            </label>
 
-        <section class="panel">
-            <h3>📋 SCRIPT COMMANDS</h3>
-            <div class="small">
-                &lt;BELL&gt; – Plays the audio button named Bell.<br><br>
-                &lt;CHIME&gt; – Plays the audio button named Chime.<br><br>
-                &lt;SLEEP 5&gt; – Waits 5 seconds.<br><br>
-                &lt;SLEEP 10&gt; – Waits 10 seconds.<br><br>
-                Commands are case-insensitive.
-            </div>
-        </section>
 
-    </div>
+            <label>
+
+                Volume
+
+                <input
+                    type="range"
+                    id="speechVolume"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value="1"
+                >
+
+            </label>
+
+        </div>
+
+
+        <div class="status" id="ttsStatus">
+            Ready.
+        </div>
+
+    </section>
+
+
+    <!-- SCRIPT HELP -->
+
+    <section class="panel">
+
+        <h2>📖 Script Commands</h2>
+
+        <div style="line-height:1.7">
+
+            <small>
+
+                <b>&lt;BUTTON NAME&gt;</b><br>
+                Activate a soundboard button.
+
+                <br>
+
+                <b>&lt;SLEEP 5&gt;</b><br>
+                Pause speech for 5 seconds.
+
+                <br>
+
+                <b>&lt;SLEEP 10&gt;</b><br>
+                Pause speech for 10 seconds.
+
+                <br>
+
+                Audio plays independently of speech.
+
+            </small>
+
+        </div>
+
+    </section>
+
 
 </div>
 
 
-<!-- MOVABLE VISUAL WINDOW -->
-<div id="window">
+<!-- =====================================
+     RIGHT COLUMN
+===================================== -->
 
-    <div id="windowHeader">
+<div class="column">
 
-        <strong>🌀 HYPNOTIC VISUAL DISPLAY</strong>
 
-        <div class="window-actions">
+    <!-- AMBIENT MUSIC -->
 
-            <button title="Minimize"
-                onclick="minimizeWindow()">─</button>
+    <section class="panel">
 
-            <button title="Maximize / Restore"
-                onclick="maximizeWindow()">□</button>
+        <div class="panel-header">
 
-            <button title="Close"
-                onclick="closeWindow()">✕</button>
+            <h2>🎵 Ambient Music</h2>
 
         </div>
-    </div>
 
-    <div id="visualContent">
-        <div id="visualPlaceholder">
-            <h2>✧ HYPNOSIS STUDIO ✧</h2>
-            <p>Load a visual sample to begin.</p>
+
+        <input
+            type="file"
+            id="musicInput"
+            accept="audio/*"
+            style="width:100%"
+            onchange="loadMusic(this.files[0])"
+        >
+
+
+        <div id="musicName" class="visual-info">
+            <small>No music loaded.</small>
         </div>
-    </div>
 
-    <div id="windowFooter">
-        Visual Display Window
-    </div>
+
+        <div class="music-controls">
+
+            <button onclick="musicPlay()">▶ PLAY</button>
+
+            <button onclick="music.pause()">⏸ PAUSE</button>
+
+            <button onclick="musicStop()">■ STOP</button>
+
+        </div>
+
+
+        <div class="music-volume">
+
+            <small>Volume</small>
+
+            <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.5"
+                onchange="music.volume = Number(this.value)"
+            >
+
+        </div>
+
+
+        <div class="control-row">
+
+            <label>
+                <input type="checkbox" id="musicLoop" checked>
+                Loop Music
+            </label>
+
+        </div>
+
+    </section>
+
+
+    <!-- COLOR CONTROL -->
+
+    <section class="panel">
+
+        <div class="panel-header">
+
+            <h2>🌈 Pulse Controls</h2>
+
+        </div>
+
+
+        <small>Choose pulse color</small>
+
+        <div class="color-buttons" style="margin-top:7px">
+
+            <button
+                class="color-button yellow"
+                onclick="setColor('#ffff00',this)"
+            >
+                🟡 Yellow
+            </button>
+
+            <button
+                class="color-button green"
+                onclick="setColor('#00ff55',this)"
+            >
+                🟢 Green
+            </button>
+
+            <button
+                class="color-button blue selected"
+                onclick="setColor('#008cff',this)"
+            >
+                🔵 Blue
+            </button>
+
+            <button
+                class="color-button red"
+                onclick="setColor('#ff2222',this)"
+            >
+                🔴 Red
+            </button>
+
+        </div>
+
+
+        <div class="control-row">
+
+            <label>Pulse Speed</label>
+
+            <input
+                type="range"
+                id="pulseSpeed"
+                min="0.5"
+                max="10"
+                step="0.5"
+                value="3"
+                oninput="updatePulse()"
+            >
+
+            <span id="speedValue">3s</span>
+
+        </div>
+
+
+        <div class="control-row">
+
+            <label>Brightness</label>
+
+            <input
+                type="range"
+                id="brightness"
+                min="0.2"
+                max="1.5"
+                step="0.1"
+                value="1"
+                oninput="updatePulse()"
+            >
+
+            <span id="brightnessValue">1</span>
+
+        </div>
+
+
+        <div class="control-row">
+
+            <label>
+                <input
+                    type="checkbox"
+                    id="backgroundPulse"
+                    onchange="updatePulse()"
+                >
+                Pulse Background
+            </label>
+
+        </div>
+
+
+        <div class="control-row">
+
+            <label>
+                <input
+                    type="checkbox"
+                    id="borderPulse"
+                    checked
+                    onchange="updatePulse()"
+                >
+                Pulse Borders
+            </label>
+
+        </div>
+
+
+        <div class="control-row">
+
+            <label>
+                <input
+                    type="checkbox"
+                    id="windowPulse"
+                    checked
+                    onchange="updatePulse()"
+                >
+                Pulse Visual Window
+            </label>
+
+        </div>
+
+    </section>
+
+
+    <!-- FILE INFORMATION -->
+
+    <section class="panel">
+
+        <h2>⚙ Studio Information</h2>
+
+        <div style="line-height:1.8">
+
+            <small id="fileInformation">
+
+                Audio files: 0<br>
+                Visual files: 0<br>
+                Music: Not loaded
+
+            </small>
+
+        </div>
+
+    </section>
+
 
 </div>
 
+</div>
+
+
+<div class="footer">
+
+    HYPNOSIS STUDIO | AUDIO • VISUALS • SPEECH • AMBIENT CONTROL
+
+</div>
+
+
+<!-- =====================================
+     JAVASCRIPT
+===================================== -->
 
 <script>
 
-// =====================================================
-// GLOBAL VARIABLES
-// =====================================================
+/* =====================================
+   GLOBAL VARIABLES
+===================================== */
 
 const audioFiles = new Map();
 const visualFiles = new Map();
-const activeAudio = new Map();
+
+let audioPlayers = new Map();
 
 let currentVisualURL = null;
-let speechParts = [];
-let speechIndex = 0;
-let speechRunning = false;
-let speechPaused = false;
-let speechToken = 0;
+let musicURL = null;
 
-let voices = [];
+let visualWindow = null;
 
-const music = new Audio();
-music.loop = true;
-music.volume = 0.35;
+let selectedColor = "#008cff";
+
+let ttsRunning = false;
+let ttsPaused = false;
+let ttsToken = 0;
+
+let availableVoices = [];
 
 
-// =====================================================
-// FILE LOADING
-// =====================================================
+/* =====================================
+   AUDIO AND VISUAL EXTENSIONS
+===================================== */
 
-const folderPicker = document.getElementById("folderPicker");
+const audioExtensions = [
+    "mp3", "wav", "ogg", "m4a",
+    "aac", "flac", "opus", "weba"
+];
 
-folderPicker.addEventListener("change", function(event) {
+const visualExtensions = [
+    "jpg", "jpeg", "png", "gif",
+    "webp", "bmp", "svg",
+    "mp4", "webm", "ogv", "mov"
+];
 
-    const files = Array.from(event.target.files);
+
+function extension(filename) {
+
+    return filename.split(".").pop().toLowerCase();
+
+}
+
+
+function commandName(filename) {
+
+    return filename
+        .replace(/\.[^/.]+$/, "")
+        .trim()
+        .toLowerCase();
+
+}
+
+
+function fileLabel(file) {
+
+    return file.name.replace(/\.[^/.]+$/, "");
+
+}
+
+
+/* =====================================
+   LOAD SAMPLES FOLDER
+===================================== */
+
+function loadSamples(files) {
+
+    if (!files || !files.length) return;
 
     audioFiles.clear();
     visualFiles.clear();
 
-    document.getElementById("audioList").innerHTML = "";
-    document.getElementById("visualList").innerHTML = "";
+    for (const file of files) {
 
-    files.forEach(file => {
+        const ext = extension(file.name);
 
-        if (file.size === 0) return;
+        if (audioExtensions.includes(ext)) {
 
-        const extension = file.name.split(".").pop().toLowerCase();
+            audioFiles.set(fileLabel(file), file);
 
-        const audioExtensions = [
-            "mp3", "wav", "ogg", "m4a", "aac", "flac"
-        ];
+        }
 
-        const visualExtensions = [
-            "jpg", "jpeg", "png", "gif", "webp",
-            "bmp", "svg", "mp4", "webm", "ogv"
-        ];
-
-        if (audioExtensions.includes(extension)) {
-
-            audioFiles.set(file.name, file);
-
-        } else if (visualExtensions.includes(extension)) {
+        else if (visualExtensions.includes(ext)) {
 
             visualFiles.set(file.name, file);
 
         }
 
-    });
+    }
 
     renderAudioButtons();
     renderVisualButtons();
+    updateInformation();
 
-    document.getElementById("audioCount").textContent =
-        audioFiles.size + " audio files";
-
-    document.getElementById("visualCount").textContent =
-        visualFiles.size + " visual files";
-
-    // Allow selecting the same folder again.
-    folderPicker.value = "";
-
-});
+}
 
 
-// =====================================================
-// AUDIO SOUNDBOARD
-// =====================================================
+/* =====================================
+   SOUND BOARD
+===================================== */
 
 function renderAudioButtons() {
 
-    const container = document.getElementById("audioList");
+    const container = document.getElementById("audioButtons");
 
     container.innerHTML = "";
 
-    if (!audioFiles.size) {
-        container.innerHTML =
-            '<span class="small">No audio files found.</span>';
-        return;
-    }
+    audioPlayers.forEach(player => {
+
+        player.pause();
+
+        player.src = "";
+
+    });
+
+    audioPlayers.clear();
 
     audioFiles.forEach((file, name) => {
 
         const button = document.createElement("button");
 
-        const baseName = name.replace(/\.[^/.]+$/, "");
+        button.className = "file-button";
 
-        button.className = "file-btn";
-        button.textContent = "🔊 " + baseName;
-        button.dataset.command = normalizeName(baseName);
+        button.textContent = name;
 
-        button.addEventListener("click", () => {
-            playSample(name, button);
-        });
+        button.dataset.commandName = commandName(name);
+
+        button.onclick = () => playAudio(name, button);
 
         container.appendChild(button);
 
     });
 
-}
+    if (!audioFiles.size) {
 
+        container.innerHTML = "<small>No audio files found.</small>";
 
-function playSample(name, button) {
-
-    // If already playing, stop it.
-    if (activeAudio.has(name)) {
-
-        const existing = activeAudio.get(name);
-
-        existing.pause();
-        existing.currentTime = 0;
-
-        activeAudio.delete(name);
-
-        if (button) button.classList.remove("playing");
-
-        return;
     }
 
-    const file = audioFiles.get(name);
-
-    if (!file) return;
-
-    const url = URL.createObjectURL(file);
-
-    const audio = new Audio(url);
-
-    activeAudio.set(name, audio);
-
-    if (button) button.classList.add("playing");
-
-    audio.addEventListener("ended", () => {
-
-        activeAudio.delete(name);
-
-        if (button) button.classList.remove("playing");
-
-        URL.revokeObjectURL(url);
-
-    });
-
-    audio.addEventListener("error", () => {
-
-        activeAudio.delete(name);
-
-        if (button) button.classList.remove("playing");
-
-        URL.revokeObjectURL(url);
-
-    });
-
-    audio.play().catch(error => {
-
-        console.error("Audio playback error:", error);
-
-        activeAudio.delete(name);
-
-        if (button) button.classList.remove("playing");
-
-        URL.revokeObjectURL(url);
-
-    });
+    document.getElementById("audioCount").textContent =
+        audioFiles.size + " files";
 
 }
 
 
-function stopAllAudio() {
+/* =====================================
+   PLAY / STOP AUDIO
+===================================== */
 
-    activeAudio.forEach(audio => {
+function playAudio(name, button) {
 
-        audio.pause();
-        audio.currentTime = 0;
+    let player = audioPlayers.get(name);
 
-    });
+    // If this particular sound is already playing,
+    // clicking its button stops it.
 
-    activeAudio.clear();
+    if (player && !player.paused && !player.ended) {
 
-    document.querySelectorAll(".file-btn.playing")
-        .forEach(button => button.classList.remove("playing"));
+        player.pause();
+
+        player.currentTime = 0;
+
+        button.classList.remove("playing");
+
+        return;
+
+    }
+
+    if (!player) {
+
+        const file = audioFiles.get(name);
+
+        if (!file) return;
+
+        player = new Audio(URL.createObjectURL(file));
+
+        audioPlayers.set(name, player);
+
+    }
+
+    // Do not interact with speechSynthesis here.
+    // Audio playback is independent of TTS.
+
+    player.currentTime = 0;
+
+    player.onended = () => {
+
+        button.classList.remove("playing");
+
+    };
+
+    player.play()
+        .then(() => {
+
+            button.classList.add("playing");
+
+        })
+        .catch(error => {
+
+            console.error("Audio playback error:", error);
+
+        });
 
 }
 
 
-// =====================================================
-// VISUAL LIBRARY
-// =====================================================
+/* =====================================
+   ACTIVATE BUTTON BY SCRIPT NAME
+===================================== */
+
+function activateSoundButton(name) {
+
+    const requested = name.trim().toLowerCase();
+
+    const buttons = document.querySelectorAll(
+        "#audioButtons button"
+    );
+
+    for (const button of buttons) {
+
+        if (button.dataset.commandName === requested) {
+
+            button.click();
+
+            return true;
+
+        }
+
+    }
+
+    console.warn("Soundboard button not found:", name);
+
+    return false;
+
+}
+
+
+/* =====================================
+   VISUAL LIBRARY
+===================================== */
 
 function renderVisualButtons() {
 
-    const container = document.getElementById("visualList");
+    const container = document.getElementById("visualButtons");
 
     container.innerHTML = "";
-
-    if (!visualFiles.size) {
-
-        container.innerHTML =
-            '<span class="small">No visual files found.</span>';
-
-        return;
-    }
 
     visualFiles.forEach((file, name) => {
 
         const button = document.createElement("button");
 
-        const baseName = name.replace(/\.[^/.]+$/, "");
+        button.className = "file-button";
 
-        button.className = "file-btn";
-        button.textContent = "🖼 " + baseName;
-        button.dataset.command = normalizeName(baseName);
+        button.textContent = name;
 
-        button.addEventListener("click", () => {
-            showVisual(name);
-        });
+        button.onclick = () => displayVisual(file);
 
         container.appendChild(button);
+
+    });
+
+    if (!visualFiles.size) {
+
+        container.innerHTML = "<small>No visual files found.</small>";
+
+    }
+
+    document.getElementById("visualCount").textContent =
+        visualFiles.size + " files";
+
+}
+
+
+/* =====================================
+   OPEN INDEPENDENT VISUAL WINDOW
+===================================== */
+
+function openVisualWindow() {
+
+    if (visualWindow && !visualWindow.closed) {
+
+        visualWindow.focus();
+
+        return;
+
+    }
+
+    visualWindow = window.open(
+        "",
+        "HypnosisVisualDisplay",
+        "popup=yes,width=1000,height=700,resizable=yes,scrollbars=no"
+    );
+
+    if (!visualWindow) {
+
+        alert(
+            "The browser blocked the visual window. " +
+            "Please allow popups for this website and try again."
+        );
+
+        return;
+
+    }
+
+    const doc = visualWindow.document;
+
+    doc.open();
+
+    doc.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+
+        <meta charset="UTF-8">
+
+        <title>Hypnosis Visual Display</title>
+
+        <style>
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                overflow: hidden;
+                background: #000;
+            }
+
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border: 8px solid #008cff;
+                animation: pulseBorder var(--pulse-speed, 3s)
+                           infinite alternate;
+            }
+
+            #visual {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                overflow: hidden;
+            }
+
+            img, video {
+                max-width: 100%;
+                max-height: 100%;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+            @keyframes pulseBorder {
+
+                from {
+                    border-color: #343b49;
+                    box-shadow: none;
+                }
+
+                to {
+                    border-color: var(--pulse-color, #008cff);
+                    box-shadow: 0 0 30px var(--pulse-color, #008cff);
+                }
+
+            }
+
+            body.no-pulse {
+                animation: none;
+                border-color: #343b49;
+                box-shadow: none;
+            }
+
+            body.background-pulse {
+                animation:
+                    pulseBackground var(--pulse-speed, 3s)
+                    infinite alternate;
+            }
+
+            @keyframes pulseBackground {
+
+                from { background: #000; }
+
+                to {
+                    background: var(--pulse-color, #008cff);
+                }
+
+            }
+
+        </style>
+
+        </head>
+
+        <body>
+
+            <div id="visual">
+                <span style="
+                    color:#777;
+                    font-family:Arial;
+                    text-align:center;
+                ">
+                    HYPNOSIS VISUAL DISPLAY
+                    <br><br>
+                    Select a visual from the studio.
+                </span>
+            </div>
+
+        </body>
+        </html>
+    `);
+
+    doc.close();
+
+    visualWindow.addEventListener("beforeunload", () => {
+
+        visualWindow = null;
+
+    });
+
+    updatePopupTheme();
+
+}
+
+
+/* =====================================
+   DISPLAY VISUAL FILE
+===================================== */
+
+function displayVisual(file) {
+
+    if (!visualWindow || visualWindow.closed) {
+
+        openVisualWindow();
+
+    }
+
+    if (!visualWindow || visualWindow.closed) return;
+
+    if (currentVisualURL) {
+
+        URL.revokeObjectURL(currentVisualURL);
+
+    }
+
+    currentVisualURL = URL.createObjectURL(file);
+
+    const container = visualWindow.document.getElementById("visual");
+
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    const ext = extension(file.name);
+
+    let element;
+
+    if (["mp4", "webm", "ogv", "mov"].includes(ext)) {
+
+        element = visualWindow.document.createElement("video");
+
+        element.src = currentVisualURL;
+
+        element.autoplay = true;
+
+        element.loop = true;
+
+        element.muted = true;
+
+        element.controls = true;
+
+        element.playsInline = true;
+
+        element.play().catch(() => {});
+
+    }
+
+    else {
+
+        element = visualWindow.document.createElement("img");
+
+        element.src = currentVisualURL;
+
+        element.alt = file.name;
+
+    }
+
+    container.appendChild(element);
+
+    document.getElementById("currentVisual").textContent =
+        "Displaying: " + file.name;
+
+    visualWindow.focus();
+
+}
+
+
+/* =====================================
+   AMBIENT MUSIC
+===================================== */
+
+const music = new Audio();
+
+music.loop = true;
+
+music.volume = 0.5;
+
+
+function loadMusic(file) {
+
+    if (!file) return;
+
+    if (musicURL) {
+
+        URL.revokeObjectURL(musicURL);
+
+    }
+
+    musicURL = URL.createObjectURL(file);
+
+    music.src = musicURL;
+
+    music.loop = document.getElementById("musicLoop").checked;
+
+    music.load();
+
+    document.getElementById("musicName").textContent =
+        "Loaded: " + file.name;
+
+    updateInformation();
+
+}
+
+
+function musicPlay() {
+
+    if (!music.src) {
+
+        alert("Please load an ambient music file first.");
+
+        return;
+
+    }
+
+    music.loop = document.getElementById("musicLoop").checked;
+
+    music.play().catch(error => {
+
+        console.error("Music playback error:", error);
 
     });
 
 }
 
 
-function showVisual(name) {
-
-    const file = visualFiles.get(name);
-
-    if (!file) return;
-
-    const extension = name.split(".").pop().toLowerCase();
-
-    const videoExtensions = ["mp4", "webm", "ogv"];
-
-    const content = document.getElementById("visualContent");
-
-    // Release previous visual URL.
-    if (currentVisualURL) {
-        URL.revokeObjectURL(currentVisualURL);
-    }
-
-    currentVisualURL = URL.createObjectURL(file);
-
-    content.innerHTML = "";
-
-    let element;
-
-    if (videoExtensions.includes(extension)) {
-
-        element = document.createElement("video");
-
-        element.src = currentVisualURL;
-        element.autoplay = true;
-        element.loop = true;
-        element.muted = true;
-        element.controls = true;
-        element.playsInline = true;
-
-    } else {
-
-        element = document.createElement("img");
-
-        element.src = currentVisualURL;
-        element.alt = name;
-
-    }
-
-    content.appendChild(element);
-
-    document.getElementById("windowFooter").textContent =
-        "Displaying: " + name;
-
-    openWindow();
-
-}
-
-
-function clearVisual() {
-
-    const content = document.getElementById("visualContent");
-
-    if (currentVisualURL) {
-        URL.revokeObjectURL(currentVisualURL);
-        currentVisualURL = null;
-    }
-
-    content.innerHTML = `
-        <div id="visualPlaceholder">
-            <h2>✧ HYPNOSIS STUDIO ✧</h2>
-            <p>Load a visual sample to begin.</p>
-        </div>
-    `;
-
-    document.getElementById("windowFooter").textContent =
-        "Visual Display Window";
-
-}
-
-
-// =====================================================
-// MOVABLE WINDOW
-// =====================================================
-
-const visualWindow = document.getElementById("window");
-
-const windowHeader = document.getElementById("windowHeader");
-
-let dragging = false;
-let dragX = 0;
-let dragY = 0;
-
-windowHeader.addEventListener("pointerdown", function(event) {
-
-    if (event.target.closest("button")) return;
-
-    if (visualWindow.classList.contains("maximized")) return;
-
-    dragging = true;
-
-    const rect = visualWindow.getBoundingClientRect();
-
-    visualWindow.style.transform = "none";
-
-    visualWindow.style.left = rect.left + "px";
-    visualWindow.style.top = rect.top + "px";
-
-    dragX = event.clientX - rect.left;
-    dragY = event.clientY - rect.top;
-
-    windowHeader.setPointerCapture(event.pointerId);
-
-});
-
-windowHeader.addEventListener("pointermove", function(event) {
-
-    if (!dragging) return;
-
-    const maxX = window.innerWidth - visualWindow.offsetWidth;
-    const maxY = window.innerHeight - 35;
-
-    visualWindow.style.left =
-        Math.max(0, Math.min(maxX, event.clientX - dragX)) + "px";
-
-    visualWindow.style.top =
-        Math.max(0, Math.min(maxY, event.clientY - dragY)) + "px";
-
-});
-
-windowHeader.addEventListener("pointerup", () => {
-    dragging = false;
-});
-
-windowHeader.addEventListener("pointercancel", () => {
-    dragging = false;
-});
-
-
-function minimizeWindow() {
-
-    visualWindow.classList.toggle("minimized");
-
-    visualWindow.classList.remove("maximized");
-
-}
-
-
-function maximizeWindow() {
-
-    visualWindow.classList.remove("minimized");
-
-    visualWindow.classList.toggle("maximized");
-
-}
-
-
-function closeWindow() {
-
-    visualWindow.classList.add("hidden");
-
-}
-
-
-function openWindow() {
-
-    visualWindow.classList.remove("hidden");
-
-}
-
-
-function toggleWindow() {
-
-    visualWindow.classList.toggle("hidden");
-
-}
-
-
-function resetWindow() {
-
-    visualWindow.classList.remove(
-        "hidden", "minimized", "maximized"
-    );
-
-    visualWindow.style.left = "50%";
-    visualWindow.style.top = "85px";
-    visualWindow.style.transform = "translateX(-50%)";
-
-}
-
-
-// =====================================================
-// COLOR AND PULSE CONTROLS
-// =====================================================
-
-function setColor(color) {
-
-    const themes = {
-
-        green: {
-            glow: "#00ff66",
-            bg: "#101510",
-            panel: "#19221c",
-            border: "#315c3c"
-        },
-
-        blue: {
-            glow: "#00aaff",
-            bg: "#080f1c",
-            panel: "#111e30",
-            border: "#24527c"
-        },
-
-        red: {
-            glow: "#ff3030",
-            bg: "#190b0b",
-            panel: "#291515",
-            border: "#733030"
-        }
-
-    };
-
-    const theme = themes[color];
-
-    if (!theme) return;
-
-    const root = document.documentElement;
-
-    root.style.setProperty("--glow", theme.glow);
-    root.style.setProperty("--bg", theme.bg);
-    root.style.setProperty("--panel", theme.panel);
-    root.style.setProperty("--border", theme.border);
-
-}
-
-
-function togglePulse() {
-
-    document.body.classList.toggle("pulsing");
-
-    document.getElementById("pulseButton").classList.toggle(
-        "active",
-        document.body.classList.contains("pulsing")
-    );
-
-}
-
-
-document.getElementById("pulseSpeed").addEventListener(
-    "input", function() {
-
-        const value = this.value;
-
-        document.documentElement.style.setProperty(
-            "--pulse-speed", value + "s"
-        );
-
-        document.getElementById("pulseValue").textContent =
-            value + "s";
-
-    }
-);
-
-
-// =====================================================
-// AMBIENT MUSIC
-// =====================================================
-
-document.getElementById("musicFile").addEventListener(
-    "change", function() {
-
-        const file = this.files[0];
-
-        if (!file) return;
-
-        music.pause();
-
-        music.src = URL.createObjectURL(file);
-
-        music.load();
-
-        music.loop = document.getElementById("musicLoop").checked;
-
-        document.getElementById("musicStatus").textContent =
-            "Loaded: " + file.name;
-
-    }
-);
-
-
-document.getElementById("musicVolume").addEventListener(
-    "input", function() {
-
-        music.volume = Number(this.value);
-
-    }
-);
-
-
-document.getElementById("musicLoop").addEventListener(
-    "change", function() {
-
-        music.loop = this.checked;
-
-    }
-);
-
-
-function stopMusic() {
+function musicStop() {
 
     music.pause();
+
     music.currentTime = 0;
 
 }
 
 
-music.addEventListener("error", () => {
-
-    document.getElementById("musicStatus").textContent =
-        "Unable to play this music file.";
-
-});
-
-
-// =====================================================
-// TEXT TO SPEECH: VOICE SELECTION
-// =====================================================
+/* =====================================
+   TEXT TO SPEECH VOICES
+===================================== */
 
 function loadVoices() {
 
-    voices = speechSynthesis.getVoices();
+    availableVoices = speechSynthesis.getVoices();
 
-    const selector = document.getElementById("voice");
+    const select = document.getElementById("voiceSelect");
 
-    const previous = selector.value;
+    const previous = select.value;
 
-    selector.innerHTML = "";
+    select.innerHTML = '<option value="">System Default</option>';
 
-    voices.forEach((voice, index) => {
+    availableVoices.forEach((voice, index) => {
 
         const option = document.createElement("option");
 
@@ -1177,166 +1525,185 @@ function loadVoices() {
         option.textContent =
             voice.name + " (" + voice.lang + ")";
 
-        selector.appendChild(option);
+        select.appendChild(option);
 
     });
 
-    if (previous && voices[Number(previous)]) {
-        selector.value = previous;
+    if (previous !== "") {
+
+        select.value = previous;
+
     }
 
 }
 
-speechSynthesis.onvoiceschanged = loadVoices;
 
-loadVoices();
+if ("speechSynthesis" in window) {
 
+    loadVoices();
 
-// =====================================================
-// SPEECH SETTINGS
-// =====================================================
-
-document.getElementById("rate").addEventListener(
-    "input", function() {
-
-        document.getElementById("rateValue").textContent =
-            this.value;
-
-    }
-);
-
-
-document.getElementById("pitch").addEventListener(
-    "input", function() {
-
-        document.getElementById("pitchValue").textContent =
-            this.value;
-
-    }
-);
-
-
-// =====================================================
-// BUTTON NAME MATCHING
-// =====================================================
-
-function normalizeName(name) {
-
-    return name
-        .toLowerCase()
-        .replace(/\.[^/.]+$/, "")
-        .replace(/[^a-z0-9]/g, "");
+    speechSynthesis.onvoiceschanged = loadVoices;
 
 }
 
 
-function triggerButton(command) {
+/* =====================================
+   TTS STATUS
+===================================== */
 
-    const normalized = normalizeName(command);
+function setTTSStatus(message) {
 
-    // Find matching audio button.
-    for (const [name] of audioFiles) {
+    document.getElementById("ttsStatus").textContent = message;
 
-        if (normalizeName(name) === normalized) {
+}
 
-            const buttons = document.querySelectorAll(
-                "#audioList button"
-            );
 
-            for (const button of buttons) {
+/* =====================================
+   SPEAK TEXT
+===================================== */
 
-                if (button.dataset.command === normalized) {
+function speakText(text, token) {
 
-                    button.click();
-                    return true;
+    return new Promise(resolve => {
 
-                }
+        if (!text.trim()) {
 
-            }
+            resolve();
+
+            return;
 
         }
 
-    }
+        if (token !== ttsToken) {
 
-    // Find matching visual button.
-    for (const [name] of visualFiles) {
+            resolve();
 
-        if (normalizeName(name) === normalized) {
-
-            const buttons = document.querySelectorAll(
-                "#visualList button"
-            );
-
-            for (const button of buttons) {
-
-                if (button.dataset.command === normalized) {
-
-                    button.click();
-                    return true;
-
-                }
-
-            }
+            return;
 
         }
 
-    }
+        const utterance = new SpeechSynthesisUtterance(text);
 
-    console.warn("Button not found:", command);
+        const voiceValue =
+            document.getElementById("voiceSelect").value;
 
-    return false;
+        if (voiceValue !== "") {
+
+            utterance.voice = availableVoices[Number(voiceValue)];
+
+        }
+
+        utterance.rate =
+            Number(document.getElementById("speechRate").value);
+
+        utterance.pitch =
+            Number(document.getElementById("speechPitch").value);
+
+        utterance.volume =
+            Number(document.getElementById("speechVolume").value);
+
+        utterance.onstart = () => {
+
+            if (token === ttsToken) {
+
+                setTTSStatus("Speaking...");
+
+            }
+
+        };
+
+        utterance.onend = () => {
+
+            resolve();
+
+        };
+
+        utterance.onerror = event => {
+
+            if (event.error !== "canceled" &&
+                event.error !== "interrupted") {
+
+                console.error("TTS error:", event.error);
+
+            }
+
+            resolve();
+
+        };
+
+        speechSynthesis.speak(utterance);
+
+    });
 
 }
 
 
-// =====================================================
-// TEXT TO SPEECH: SCRIPT PARSER
-// =====================================================
+/* =====================================
+   SLEEP COMMAND
+===================================== */
 
-function parseScript(text) {
+function sleep(seconds) {
 
-    const parts = [];
+    return new Promise(resolve => {
 
-    // Recognizes <BUTTON NAME> and <SLEEP 5>.
-    const regex = /<([^<>]+)>/g;
+        setTimeout(resolve, seconds * 1000);
+
+    });
+
+}
+
+
+/* =====================================
+   PARSE SCRIPT COMMANDS
+===================================== */
+
+function parseScript(script) {
+
+    const commands = [];
+
+    const regex =
+        /<(SLEEP\s+(\d+(?:\.\d+)?)|([^<>]+))>/gi;
 
     let lastIndex = 0;
+
     let match;
 
-    while ((match = regex.exec(text)) !== null) {
+    while ((match = regex.exec(script)) !== null) {
 
-        // Add normal speech before the command.
-        const precedingText = text.substring(
-            lastIndex, match.index
-        );
+        // Text before the command
+
+        const precedingText =
+            script.substring(lastIndex, match.index);
 
         if (precedingText.trim()) {
 
-            parts.push({
-                type: "speech",
-                text: precedingText
+            commands.push({
+                type: "speak",
+                value: precedingText
             });
 
         }
 
-        const command = match[1].trim();
+        // Sleep command
 
-        const sleepMatch = command.match(
-            /^SLEEP\s+(\d+(?:\.\d+)?)$/i
-        );
+        if (match[2] !== undefined) {
 
-        if (sleepMatch) {
-
-            parts.push({
+            commands.push({
                 type: "sleep",
-                seconds: Math.min(Number(sleepMatch[1]), 3600)
+                value: Number(match[2])
             });
 
-        } else {
+        }
 
-            parts.push({
+        // Button command
+
+        else {
+
+            const buttonName = match[3].trim();
+
+            commands.push({
                 type: "button",
-                name: command
+                value: buttonName
             });
 
         }
@@ -1345,233 +1712,347 @@ function parseScript(text) {
 
     }
 
-    // Remaining speech.
-    const remaining = text.substring(lastIndex);
+    // Remaining text
 
-    if (remaining.trim()) {
+    const remainingText = script.substring(lastIndex);
 
-        parts.push({
-            type: "speech",
-            text: remaining
+    if (remainingText.trim()) {
+
+        commands.push({
+            type: "speak",
+            value: remainingText
         });
 
     }
 
-    return parts;
+    return commands;
 
 }
 
 
-// =====================================================
-// TEXT TO SPEECH: SPEECH ENGINE
-// =====================================================
+/* =====================================
+   START TTS SCRIPT
+===================================== */
 
-function startSpeech() {
+async function startTTS() {
 
-    speechSynthesis.cancel();
+    if (!("speechSynthesis" in window)) {
 
-    speechToken++;
-
-    speechParts = parseScript(
-        document.getElementById("script").value
-    );
-
-    speechIndex = 0;
-
-    speechRunning = true;
-    speechPaused = false;
-
-    speakNext(speechToken);
-
-}
-
-
-function speakNext(token) {
-
-    if (token !== speechToken) return;
-
-    if (!speechRunning || speechPaused) return;
-
-    if (speechIndex >= speechParts.length) {
-
-        speechRunning = false;
-
-        document.getElementById("speechStatus").textContent =
-            "Finished Reading Script.";
+        alert("Speech synthesis is not supported by this browser.");
 
         return;
 
     }
 
-    const part = speechParts[speechIndex];
+    stopTTS();
 
-    speechIndex++;
+    const token = ttsToken;
 
-    // BUTTON COMMAND
-    if (part.type === "button") {
+    const script = document.getElementById("scriptText").value;
 
-        triggerButton(part.name);
+    if (!script.trim()) {
 
-        // Audio playback is independent.
-        // TTS continues immediately.
-
-        speakNext(token);
+        setTTSStatus("Please enter a script.");
 
         return;
 
     }
 
-    // SLEEP COMMAND
-    if (part.type === "sleep") {
+    const commands = parseScript(script);
 
-        document.getElementById("speechStatus").textContent =
-            "Sleeping for " + part.seconds + " seconds.";
+    ttsRunning = true;
 
-        // Sleep is implemented as a speech utterance
-        // so pause/resume works with the speech engine.
+    ttsPaused = false;
 
-        const sleepText = new SpeechSynthesisUtterance(" ");
+    setTTSStatus("Reading script...");
 
-        sleepText.volume = 0;
+    for (const command of commands) {
 
-        sleepText.onend = () => {
+        if (token !== ttsToken) return;
 
-            if (token !== speechToken) return;
+        if (!ttsRunning) return;
 
-            setTimeout(() => {
+        // TEXT COMMAND
 
-                speakNext(token);
+        if (command.type === "speak") {
 
-            }, Math.max(0, part.seconds * 1000));
+            await speakText(command.value, token);
 
-        };
-
-        speechSynthesis.speak(sleepText);
-
-        return;
-
-    }
-
-    // NORMAL SPEECH
-    if (part.type === "speech") {
-
-        const utterance = new SpeechSynthesisUtterance(
-            part.text
-        );
-
-        const voiceIndex = Number(
-            document.getElementById("voice").value
-        );
-
-        if (voices[voiceIndex]) {
-            utterance.voice = voices[voiceIndex];
         }
 
-        utterance.rate = Number(
-            document.getElementById("rate").value
-        );
+        // BUTTON COMMAND
 
-        utterance.pitch = Number(
-            document.getElementById("pitch").value
-        );
+        else if (command.type === "button") {
 
-        utterance.onstart = () => {
+            setTTSStatus(
+                "Activating sound: " + command.value
+            );
 
-            document.getElementById("speechStatus").textContent =
-                "Speaking...";
+            activateSoundButton(command.value);
 
-        };
+        }
 
-        utterance.onend = () => {
+        // SLEEP COMMAND
 
-            if (token !== speechToken) return;
+        else if (command.type === "sleep") {
 
-            speakNext(token);
+            setTTSStatus(
+                "Sleeping for " + command.value + " seconds..."
+            );
 
-        };
+            await sleep(command.value);
 
-        utterance.onerror = (event) => {
+        }
 
-            if (token !== speechToken) return;
+    }
 
-            if (event.error === "canceled" ||
-                event.error === "interrupted") return;
+    if (token === ttsToken) {
 
-            document.getElementById("speechStatus").textContent =
-                "Speech error: " + event.error;
+        ttsRunning = false;
 
-        };
+        ttsPaused = false;
 
-        speechSynthesis.speak(utterance);
+        setTTSStatus("Finished Reading Script.");
 
     }
 
 }
 
 
-// =====================================================
-// SPEECH PAUSE / RESUME / STOP
-// =====================================================
+/* =====================================
+   PAUSE TTS
+===================================== */
 
-function pauseSpeech() {
+function pauseTTS() {
 
-    if (!speechRunning) return;
-
-    speechPaused = true;
+    if (!ttsRunning) return;
 
     speechSynthesis.pause();
 
-    document.getElementById("speechStatus").textContent =
-        "Speech paused.";
+    ttsPaused = true;
+
+    setTTSStatus("Speech paused.");
 
 }
 
 
-function resumeSpeech() {
+/* =====================================
+   RESUME TTS
+===================================== */
 
-    if (!speechRunning) return;
+function resumeTTS() {
 
-    speechPaused = false;
+    if (!ttsRunning) return;
 
     speechSynthesis.resume();
 
-    document.getElementById("speechStatus").textContent =
-        "Speaking...";
+    ttsPaused = false;
+
+    setTTSStatus("Speaking...");
 
 }
 
 
-function stopSpeech() {
+/* =====================================
+   STOP TTS
+===================================== */
 
-    speechToken++;
+function stopTTS() {
 
-    speechRunning = false;
-    speechPaused = false;
+    ttsToken++;
+
+    ttsRunning = false;
+
+    ttsPaused = false;
 
     speechSynthesis.cancel();
 
-    document.getElementById("speechStatus").textContent =
-        "Speech stopped.";
+    setTTSStatus("Stopped.");
 
 }
 
 
-// =====================================================
-// INITIALIZATION
-// =====================================================
+/* =====================================
+   COLOR SELECTION
+===================================== */
 
-setColor("green");
+function setColor(color, button) {
 
-document.body.classList.add("pulsing");
+    selectedColor = color;
 
-document.getElementById("pulseButton").classList.add("active");
+    document.documentElement.style.setProperty(
+        "--pulse-color",
+        color
+    );
 
-resetWindow();
+    document.querySelectorAll(".color-button").forEach(item => {
 
-loadVoices();
+        item.classList.remove("selected");
+
+    });
+
+    button.classList.add("selected");
+
+    updatePopupTheme();
+
+}
+
+
+/* =====================================
+   UPDATE PULSE SETTINGS
+===================================== */
+
+function updatePulse() {
+
+    const speed =
+        document.getElementById("pulseSpeed").value;
+
+    const brightness =
+        document.getElementById("brightness").value;
+
+    const bg =
+        document.getElementById("backgroundPulse").checked;
+
+    const border =
+        document.getElementById("borderPulse").checked;
+
+    const popup =
+        document.getElementById("windowPulse").checked;
+
+
+    document.documentElement.style.setProperty(
+        "--pulse-speed",
+        speed + "s"
+    );
+
+    document.documentElement.style.setProperty(
+        "--pulse-brightness",
+        brightness
+    );
+
+
+    document.body.style.filter =
+        "brightness(" + brightness + ")";
+
+
+    document.body.classList.toggle(
+        "pulse-background",
+        bg
+    );
+
+
+    document.querySelectorAll(".panel, .header").forEach(panel => {
+
+        panel.style.animation = border
+            ? "borderPulse " + speed + "s infinite alternate"
+            : "none";
+
+        if (!border) {
+
+            panel.style.borderColor = "#343b49";
+
+            panel.style.boxShadow = "none";
+
+        }
+
+    });
+
+
+    document.getElementById("speedValue").textContent =
+        speed + "s";
+
+    document.getElementById("brightnessValue").textContent =
+        brightness;
+
+
+    updatePopupTheme();
+
+}
+
+
+/* =====================================
+   SYNCHRONIZE VISUAL WINDOW THEME
+===================================== */
+
+function updatePopupTheme() {
+
+    if (!visualWindow || visualWindow.closed) return;
+
+    const doc = visualWindow.document;
+
+    if (!doc.body) return;
+
+    const speed =
+        document.getElementById("pulseSpeed").value;
+
+    const bg =
+        document.getElementById("backgroundPulse").checked;
+
+    const border =
+        document.getElementById("borderPulse").checked;
+
+    const popup =
+        document.getElementById("windowPulse").checked;
+
+    const brightness =
+        document.getElementById("brightness").value;
+
+
+    doc.documentElement.style.setProperty(
+        "--pulse-color",
+        selectedColor
+    );
+
+    doc.documentElement.style.setProperty(
+        "--pulse-speed",
+        speed + "s"
+    );
+
+
+    doc.body.style.filter =
+        "brightness(" + brightness + ")";
+
+
+    doc.body.classList.toggle(
+        "no-pulse",
+        !popup || !border
+    );
+
+
+    doc.body.classList.toggle(
+        "background-pulse",
+        popup && bg
+    );
+
+}
+
+
+/* =====================================
+   FILE INFORMATION
+===================================== */
+
+function updateInformation() {
+
+    document.getElementById("fileInformation").innerHTML =
+
+        "Audio files: " + audioFiles.size + "<br>" +
+
+        "Visual files: " + visualFiles.size + "<br>" +
+
+        "Music: " + (music.src ? "Loaded" : "Not loaded");
+
+}
+
+
+/* =====================================
+   INITIALIZATION
+===================================== */
+
+updatePulse();
+
+updateInformation();
 
 </script>
 
 </body>
 </html>
-
