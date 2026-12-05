@@ -4,140 +4,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>School Hallpass Tracker</title>
 
 <style>
+:root {
+    --bg: #111827;
+    --panel: #1f2937;
+    --panel2: #273449;
+    --border: #374151;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --green: #16a34a;
+    --red: #dc2626;
+    --yellow: #eab308;
+    --blue: #2563eb;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    padding: 15px;
-    font-family: Arial, sans-serif;
-    background: #edf1f5;
-    color: #222;
+    padding: 12px;
     height: 100vh;
-    display: flex;
-    flex-direction: column;
     overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
 }
 
 header {
-    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-bottom: 12px;
 }
 
 h1 {
+    font-size: 22px;
     margin: 0;
-    font-size: 27px;
 }
 
-.subtitle {
-    color: #666;
-    font-size: 13px;
-    margin-top: 5px;
+.top-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
-.setup {
-    background: white;
-    padding: 15px;
-    border-radius: 9px;
-    max-width: 650px;
-    width: 100%;
-    margin: auto;
-    box-shadow: 0 2px 8px #0001;
+.limit-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel);
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
 }
 
-.setup h2 {
-    margin-top: 0;
-}
-
-textarea {
-    width: 100%;
-    height: 220px;
-    padding: 12px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-    font-family: Arial, sans-serif;
+.limit-control input {
+    width: 65px;
+    padding: 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #111827;
+    color: white;
     font-size: 15px;
-    resize: vertical;
 }
 
 button {
     cursor: pointer;
     border: none;
     border-radius: 6px;
-    padding: 10px 15px;
-    font-weight: bold;
-}
-
-.primary {
-    background: #2563eb;
+    padding: 9px 13px;
     color: white;
-    width: 100%;
-    margin-top: 10px;
+    font-weight: bold;
+    font-size: 13px;
 }
 
-.primary:hover {
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.copy-btn {
+    background: var(--blue);
+}
+
+.copy-btn:hover {
     background: #1d4ed8;
 }
 
-#app {
-    display: none;
-    flex: 1;
-    min-height: 0;
-    flex-direction: column;
-}
-
-.toolbar {
-    background: white;
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.limit-control {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: bold;
-}
-
-.limit-control input {
-    width: 65px;
-    padding: 8px;
-    border: 1px solid #bbb;
-    border-radius: 5px;
-    font-size: 15px;
-}
-
-.copy-button {
-    background: #16834a;
-    color: white;
-}
-
-.copy-button:hover {
-    background: #116638;
-}
-
-.columns {
+.main-layout {
     display: grid;
-    grid-template-columns: 1fr 1.35fr;
+    grid-template-columns: minmax(300px, 0.85fr)
+                           minmax(400px, 1.5fr);
     gap: 12px;
-    flex: 1;
+    height: calc(100vh - 65px);
     min-height: 0;
 }
 
 .panel {
-    background: white;
-    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
     padding: 12px;
     display: flex;
     flex-direction: column;
@@ -146,135 +119,240 @@ button {
 }
 
 .panel h2 {
+    font-size: 17px;
     margin: 0 0 10px;
-    font-size: 18px;
-    border-bottom: 1px solid #ddd;
-    padding-bottom: 9px;
+    flex-shrink: 0;
 }
 
-.student-list,
-.log-list {
+#setupArea {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 10px;
+}
+
+#studentInput {
+    flex: 1;
+    min-height: 150px;
+    resize: none;
+    background: #111827;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+#studentInput:focus {
+    outline: 2px solid var(--blue);
+}
+
+.add-btn {
+    background: var(--green);
+    padding: 12px;
+    font-size: 14px;
+}
+
+#studentList {
     overflow-y: auto;
     flex: 1;
     min-height: 0;
 }
 
-.student {
+.student-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 9px 5px;
-    border-bottom: 1px solid #eee;
-    min-height: 48px;
+    padding: 9px;
+    margin-bottom: 6px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    min-height: 53px;
+}
+
+.student-info {
+    min-width: 0;
+    flex: 1;
 }
 
 .student-name {
+    font-size: 14px;
     font-weight: bold;
     overflow-wrap: anywhere;
 }
 
-.timer-button {
-    background: #e5e7eb;
-    color: #222;
-    min-width: 125px;
-    white-space: nowrap;
+.student-status {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.student-timer {
     font-size: 13px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    margin-top: 4px;
+}
+
+.pass-btn {
+    min-width: 76px;
     flex-shrink: 0;
+    background: var(--green);
 }
 
-.timer-button.active {
-    background: #dc2626;
-    color: white;
-    box-shadow: 0 0 0 2px #fecaca;
+.pass-btn.out {
+    background: var(--red);
 }
 
-.timer-button:hover {
-    filter: brightness(0.94);
+.student-row.overdue {
+    border: 1px solid var(--red);
+    background: #451f29;
 }
 
-.student.overdue .student-name {
-    color: #dc2626;
+.student-row.overdue .student-timer {
+    color: #fca5a5;
+}
+
+.log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.log-header h2 {
+    margin: 0;
+}
+
+.log-description {
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+}
+
+#logContainer {
+    overflow: auto;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #111827;
 }
 
 .log-entry {
     display: flex;
     align-items: center;
-    gap: 7px;
     white-space: nowrap;
-    overflow-x: auto;
-    padding: 9px 7px;
-    border-bottom: 1px solid #eee;
-    font-size: 13px;
-    min-height: 39px;
+    width: max-content;
+    min-width: 100%;
+    gap: 7px;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-family: Consolas, monospace;
 }
 
-.log-entry.exceeded {
-    background: #fee2e2;
-    color: #991b1b;
-    font-weight: bold;
-    border-left: 4px solid #dc2626;
+.log-entry:nth-child(even) {
+    background: #192435;
 }
 
-.log-time {
-    color: #555;
-    flex-shrink: 0;
+.log-entry.overdue {
+    background: #511f28;
+    color: #fecaca;
+    border-left: 4px solid var(--red);
+}
+
+.log-entry.normal {
+    border-left: 4px solid var(--green);
+}
+
+.log-entry.active-log {
+    border-left: 4px solid var(--yellow);
+    color: #fde68a;
 }
 
 .log-name {
     font-weight: bold;
-    flex-shrink: 0;
+    min-width: 110px;
 }
 
-.log-duration {
-    flex-shrink: 0;
+.log-time {
+    color: var(--muted);
 }
 
-.overdue-label {
-    background: #dc2626;
-    color: white;
-    border-radius: 4px;
-    padding: 3px 6px;
-    font-size: 10px;
-    flex-shrink: 0;
-}
-
-.empty {
-    color: #999;
+.log-empty {
+    padding: 20px;
+    color: var(--muted);
     text-align: center;
-    padding: 25px 10px;
-    font-size: 14px;
+    font-size: 13px;
 }
 
-.status {
-    font-size: 12px;
-    color: #777;
-    margin-top: 8px;
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    font-size: 11px;
+    color: var(--muted);
 }
 
-@media (max-width: 700px) {
+.legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.green-dot { background: var(--green); }
+.red-dot { background: var(--red); }
+.yellow-dot { background: var(--yellow); }
+
+@media (max-width: 750px) {
     body {
         height: auto;
         min-height: 100vh;
         overflow: auto;
     }
 
-    #app {
-        min-height: 700px;
-    }
-
-    .columns {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr 1fr;
-    }
-
-    .toolbar {
+    header {
         align-items: flex-start;
     }
 
-    .student-list,
-    .log-list {
-        min-height: 180px;
+    .main-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .panel {
+        min-height: 350px;
+    }
+
+    #studentList {
+        max-height: 450px;
+    }
+
+    #logContainer {
+        min-height: 250px;
+        max-height: 450px;
     }
 }
 </style>
@@ -283,90 +361,116 @@ button {
 <body>
 
 <header>
-    <h1>School Hallpass Tracker</h1>
-    <div class="subtitle">
-        Student Classroom Departure and Return Log
-    </div>
-</header>
+    <h1>🏫 School Hallpass Tracker</h1>
 
-<!-- INITIAL STUDENT ENTRY SCREEN -->
-
-<div class="setup" id="setup">
-
-    <h2>Enter Student Names</h2>
-
-    <p>
-        Enter one student name per line.
-        Alternatively, names can be loaded from students.txt.
-    </p>
-
-    <textarea id="studentInput"
-        placeholder="John Smith&#10;Jane Doe&#10;Michael Brown"></textarea>
-
-    <button class="primary" onclick="startTracker()">
-        Create Student List
-    </button>
-
-    <div class="status" id="loadStatus">
-        Checking for students.txt...
-    </div>
-
-</div>
-
-
-<!-- MAIN TRACKER -->
-
-<div id="app">
-
-    <div class="toolbar">
+    <div class="top-controls">
 
         <div class="limit-control">
-            <label for="timeLimit">Time Limit (minutes):</label>
+            <label for="timeLimit">Time Limit:</label>
+
             <input
                 type="number"
                 id="timeLimit"
                 value="15"
                 min="1"
                 step="1"
-                onchange="updateLimit()">
+            >
+
+            <span>minutes</span>
         </div>
 
-        <button class="copy-button" onclick="copyLog()">
-            📋 Copy All Log Entries
+        <button class="copy-btn" onclick="copyLog()">
+            📋 Copy All Logs
         </button>
 
     </div>
+</header>
 
+<div class="main-layout">
 
-    <div class="columns">
+    <!-- STUDENT PANEL -->
 
-        <!-- STUDENT LIST -->
+    <section class="panel">
 
-        <section class="panel">
+        <h2>👥 Students</h2>
 
-            <h2>Student Hallpasses</h2>
+        <div id="setupArea">
 
-            <div class="student-list" id="studentList">
+            <div style="font-size:13px;color:#9ca3af">
+                Enter one student name per line:
             </div>
 
-        </section>
+            <textarea
+                id="studentInput"
+                placeholder="John Smith&#10;Jane Doe&#10;Michael Brown"
+            ></textarea>
 
+            <button class="add-btn" onclick="createStudents()">
+                ✓ Create Student List
+            </button>
 
-        <!-- ACTIVITY LOG -->
-
-        <section class="panel">
-
-            <h2>Hallpass Activity Log</h2>
-
-            <div class="log-list" id="logList">
-                <div class="empty" id="emptyLog">
-                    No completed hallpasses yet.
-                </div>
+            <div id="loadStatus"
+                 style="font-size:11px;color:#9ca3af">
+                Checking for students.txt...
             </div>
 
-        </section>
+        </div>
 
-    </div>
+        <div id="studentList" style="display:none"></div>
+
+        <div class="status-bar" id="studentStatus"
+             style="display:none">
+            <span id="studentCount"></span>
+            <span id="outCount"></span>
+        </div>
+
+    </section>
+
+
+    <!-- ACTIVITY LOG PANEL -->
+
+    <section class="panel">
+
+        <div class="log-header">
+            <h2>📋 Hallpass Activity Log</h2>
+        </div>
+
+        <div class="log-description">
+            All times are recorded using your computer's local date and time.
+        </div>
+
+        <div id="logContainer">
+
+            <div class="log-empty" id="emptyLog">
+                No hallpass activity recorded yet.
+            </div>
+
+        </div>
+
+        <div class="status-bar">
+
+            <div class="legend">
+                <span>
+                    <i class="dot green-dot"></i>
+                    Within limit
+                </span>
+
+                <span>
+                    <i class="dot red-dot"></i>
+                    Over limit
+                </span>
+
+                <span>
+                    <i class="dot yellow-dot"></i>
+                    Currently out
+                </span>
+            </div>
+
+            <span id="logCount">0 entries</span>
+
+        </div>
+
+    </section>
 
 </div>
 
@@ -374,22 +478,23 @@ button {
 <script>
 
 // ==========================================
-// APPLICATION DATA
+// DATA
 // ==========================================
 
 let students = [];
+
 let logs = [];
-let timeLimit = 15;
+
+let logCounter = 0;
+
+let timerInterval = null;
 
 
 // ==========================================
-// LOAD STUDENTS.TXT AUTOMATICALLY
+// INITIALIZATION
 // ==========================================
 
-// The file must be named students.txt
-// and be in the same folder as index.html.
-//
-// Each student should be on a separate line.
+// Attempt to load students.txt automatically.
 
 async function loadStudentFile() {
 
@@ -407,14 +512,26 @@ async function loadStudentFile() {
 
         const text = await response.text();
 
-        document.getElementById("studentInput").value = text.trim();
+        if (text.trim()) {
 
-        status.textContent = "Student names loaded from students.txt.";
+            document.getElementById("studentInput").value = text;
+
+            status.textContent =
+                "✓ Student names loaded from students.txt";
+
+            status.style.color = "#86efac";
+
+        } else {
+
+            status.textContent =
+                "students.txt is empty. Enter names manually.";
+
+        }
 
     } catch (error) {
 
         status.textContent =
-            "students.txt not found or unavailable. Enter names manually.";
+            "No students.txt found. Enter names manually.";
 
     }
 
@@ -425,21 +542,21 @@ async function loadStudentFile() {
 // CREATE STUDENT LIST
 // ==========================================
 
-function startTracker() {
+function createStudents() {
 
-    const input = document.getElementById("studentInput").value;
+    const input =
+        document.getElementById("studentInput").value;
 
     const names = input
         .split(/\r?\n/)
         .map(name => name.trim())
-        .filter(name => name !== "");
+        .filter(name => name.length > 0);
 
     if (names.length === 0) {
 
         alert("Please enter at least one student name.");
 
         return;
-
     }
 
     // Remove duplicate names.
@@ -449,20 +566,28 @@ function startTracker() {
     students = uniqueNames.map((name, index) => ({
 
         id: index,
+
         name: name,
-        startTime: null
+
+        isOut: false,
+
+        startTime: null,
+
+        startDate: null,
+
+        capturedLimit: null
 
     }));
 
-    logs = [];
+    document.getElementById("setupArea").style.display = "none";
 
-    document.getElementById("setup").style.display = "none";
+    document.getElementById("studentList").style.display = "block";
 
-    document.getElementById("app").style.display = "flex";
+    document.getElementById("studentStatus").style.display = "flex";
 
     renderStudents();
 
-    renderLogs();
+    updateStatus();
 
 }
 
@@ -473,7 +598,8 @@ function startTracker() {
 
 function renderStudents() {
 
-    const container = document.getElementById("studentList");
+    const container =
+        document.getElementById("studentList");
 
     container.innerHTML = "";
 
@@ -481,187 +607,172 @@ function renderStudents() {
 
         const row = document.createElement("div");
 
-        row.className = "student";
+        row.className = "student-row";
 
-        row.id = "student-" + student.id;
+        row.id = "student-row-" + student.id;
 
-        const name = document.createElement("span");
+        const info = document.createElement("div");
+
+        info.className = "student-info";
+
+        const name = document.createElement("div");
 
         name.className = "student-name";
 
         name.textContent = student.name;
 
+        const status = document.createElement("div");
+
+        status.className = "student-status";
+
+        status.id = "status-" + student.id;
+
+        status.textContent = "In Classroom";
+
+        const timer = document.createElement("div");
+
+        timer.className = "student-timer";
+
+        timer.id = "timer-" + student.id;
+
+        timer.textContent = "";
+
+        info.appendChild(name);
+
+        info.appendChild(status);
+
+        info.appendChild(timer);
+
         const button = document.createElement("button");
 
-        button.className = "timer-button";
+        button.className = "pass-btn";
 
-        button.id = "timer-" + student.id;
+        button.id = "button-" + student.id;
 
-        button.onclick = () => toggleTimer(student.id);
+        button.textContent = "OUT";
 
-        row.appendChild(name);
+        button.addEventListener("click", () => {
+
+            toggleStudent(student.id);
+
+        });
+
+        row.appendChild(info);
 
         row.appendChild(button);
 
         container.appendChild(row);
 
-        updateStudentButton(student);
-
     });
 
 }
 
 
 // ==========================================
-// START OR STOP STUDENT TIMER
+// TOGGLE STUDENT OUT / IN
 // ==========================================
 
-function toggleTimer(id) {
+function toggleStudent(id) {
 
     const student = students.find(s => s.id === id);
 
     if (!student) return;
 
-    // If student is not currently out, start timer.
+    if (!student.isOut) {
 
-    if (student.startTime === null) {
+        // STUDENT LEAVES CLASSROOM
+
+        student.isOut = true;
 
         student.startTime = Date.now();
 
-    }
+        student.startDate = new Date();
 
-    // Otherwise stop timer and create log entry.
+        // Capture the current time limit.
+        // Changes made later will not affect this student.
 
-    else {
+        student.capturedLimit =
+            getCurrentLimit();
 
-        const endTime = Date.now();
+        // Add a live log entry.
 
-        const duration = endTime - student.startTime;
+        addActiveLog(student);
 
-        logs.push({
+    } else {
+
+        // STUDENT RETURNS TO CLASSROOM
+
+        const returnTime = Date.now();
+
+        const duration =
+            returnTime - student.startTime;
+
+        const returnDate = new Date(returnTime);
+
+        const limit =
+            student.capturedLimit * 60 * 1000;
+
+        const exceeded =
+            duration > limit;
+
+        const exceededBy =
+            Math.max(0, duration - limit);
+
+        // Remove active log entry.
+
+        removeActiveLog(student.id);
+
+        // Record completed log.
+
+        const record = {
 
             name: student.name,
 
-            startTime: student.startTime,
+            departure: student.startDate,
 
-            endTime: endTime,
+            arrival: returnDate,
 
-            duration: duration
+            duration: duration,
 
-        });
+            limit: student.capturedLimit,
+
+            exceeded: exceeded,
+
+            exceededBy: exceededBy
+
+        };
+
+        logs.push(record);
+
+        addCompletedLog(record);
+
+        // Reset student's active timer.
+
+        student.isOut = false;
 
         student.startTime = null;
 
-        renderLogs();
+        student.startDate = null;
+
+        student.capturedLimit = null;
 
     }
 
-    updateStudentButton(student);
+    updateStudentDisplay(student);
+
+    updateStatus();
 
 }
 
 
 // ==========================================
-// FORMAT TIME
+// TIME LIMIT
 // ==========================================
 
-function formatDuration(milliseconds) {
+function getCurrentLimit() {
 
-    const totalSeconds = Math.floor(milliseconds / 1000);
-
-    const hours = Math.floor(totalSeconds / 3600);
-
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-
-    const seconds = totalSeconds % 60;
-
-    return [
-
-        String(hours).padStart(2, "0"),
-
-        String(minutes).padStart(2, "0"),
-
-        String(seconds).padStart(2, "0")
-
-    ].join(":");
-
-}
-
-
-// ==========================================
-// UPDATE STUDENT BUTTON
-// ==========================================
-
-function updateStudentButton(student) {
-
-    const button = document.getElementById("timer-" + student.id);
-
-    const row = document.getElementById("student-" + student.id);
-
-    if (!button || !row) return;
-
-    if (student.startTime !== null) {
-
-        const elapsed = Date.now() - student.startTime;
-
-        const overdue = elapsed >= timeLimit * 60000;
-
-        button.classList.add("active");
-
-        button.textContent =
-            "■ " + formatDuration(elapsed);
-
-        row.classList.toggle("overdue", overdue);
-
-        button.title = "Click to mark student as returned.";
-
-    }
-
-    else {
-
-        button.classList.remove("active");
-
-        button.textContent = "▶ Start Hallpass";
-
-        row.classList.remove("overdue");
-
-        button.title = "Click to start student timer.";
-
-    }
-
-}
-
-
-// ==========================================
-// LIVE TIMER UPDATE
-// ==========================================
-
-// Update every 250 milliseconds.
-// Uses actual timestamps, so timer accuracy
-// does not depend on the interval frequency.
-
-setInterval(() => {
-
-    students.forEach(student => {
-
-        if (student.startTime !== null) {
-
-            updateStudentButton(student);
-
-        }
-
-    });
-
-}, 250);
-
-
-// ==========================================
-// CHANGE TIME LIMIT
-// ==========================================
-
-function updateLimit() {
-
-    const input = document.getElementById("timeLimit");
+    const input =
+        document.getElementById("timeLimit");
 
     let value = Number(input.value);
 
@@ -673,15 +784,348 @@ function updateLimit() {
 
     }
 
-    timeLimit = value;
+    return value;
 
-    renderLogs();
+}
+
+
+// ==========================================
+// FORMAT TIME
+// ==========================================
+
+function formatDuration(milliseconds) {
+
+    const totalSeconds =
+        Math.floor(milliseconds / 1000);
+
+    const hours =
+        Math.floor(totalSeconds / 3600);
+
+    const minutes =
+        Math.floor((totalSeconds % 3600) / 60);
+
+    const seconds =
+        totalSeconds % 60;
+
+    if (hours > 0) {
+
+        return (
+            hours + "h " +
+            minutes + "m " +
+            seconds + "s"
+        );
+
+    }
+
+    return (
+        minutes + "m " +
+        seconds + "s"
+    );
+
+}
+
+
+// ==========================================
+// FORMAT DATE AND TIME
+// ==========================================
+
+function formatDate(date) {
+
+    return date.toLocaleDateString(undefined, {
+
+        year: "numeric",
+
+        month: "2-digit",
+
+        day: "2-digit"
+
+    });
+
+}
+
+
+function formatTime(date) {
+
+    return date.toLocaleTimeString(undefined, {
+
+        hour: "2-digit",
+
+        minute: "2-digit",
+
+        second: "2-digit"
+
+    });
+
+}
+
+
+// ==========================================
+// UPDATE STUDENT DISPLAY
+// ==========================================
+
+function updateStudentDisplay(student) {
+
+    const row =
+        document.getElementById("student-row-" + student.id);
+
+    const button =
+        document.getElementById("button-" + student.id);
+
+    const status =
+        document.getElementById("status-" + student.id);
+
+    const timer =
+        document.getElementById("timer-" + student.id);
+
+    if (!student.isOut) {
+
+        button.textContent = "OUT";
+
+        button.classList.remove("out");
+
+        status.textContent = "In Classroom";
+
+        timer.textContent = "";
+
+        row.classList.remove("overdue");
+
+    } else {
+
+        button.textContent = "IN";
+
+        button.classList.add("out");
+
+        status.textContent =
+            "OUT since " + formatTime(student.startDate);
+
+        updateStudentTimer(student);
+
+    }
+
+}
+
+
+// ==========================================
+// LIVE STUDENT TIMERS
+// ==========================================
+
+function updateStudentTimer(student) {
+
+    if (!student.isOut) return;
+
+    const timer =
+        document.getElementById("timer-" + student.id);
+
+    const row =
+        document.getElementById("student-row-" + student.id);
+
+    const elapsed =
+        Date.now() - student.startTime;
+
+    const limit =
+        student.capturedLimit * 60 * 1000;
+
+    const remaining =
+        limit - elapsed;
+
+    timer.textContent =
+        "⏱ " + formatDuration(elapsed) +
+        " / Limit: " + student.capturedLimit + "m";
+
+    if (remaining < 0) {
+
+        row.classList.add("overdue");
+
+    } else {
+
+        row.classList.remove("overdue");
+
+    }
+
+}
+
+
+// ==========================================
+// LIVE LOG ENTRY
+// ==========================================
+
+function addActiveLog(student) {
+
+    const container =
+        document.getElementById("logContainer");
+
+    const empty =
+        document.getElementById("emptyLog");
+
+    if (empty) empty.remove();
+
+    const entry =
+        document.createElement("div");
+
+    entry.className = "log-entry active-log";
+
+    entry.id = "active-log-" + student.id;
+
+    container.appendChild(entry);
+
+    renderActiveLog(student);
+
+    container.scrollTop = container.scrollHeight;
+
+}
+
+
+function renderActiveLog(student) {
+
+    const entry =
+        document.getElementById("active-log-" + student.id);
+
+    if (!entry) return;
+
+    const elapsed =
+        Date.now() - student.startTime;
+
+    const limit =
+        student.capturedLimit * 60 * 1000;
+
+    const exceeded =
+        elapsed > limit;
+
+    const exceededBy =
+        Math.max(0, elapsed - limit);
+
+    entry.className =
+        exceeded
+            ? "log-entry overdue"
+            : "log-entry active-log";
+
+    entry.textContent =
+
+        "OUT | " +
+
+        student.name +
+
+        " | Left: " +
+
+        formatDate(student.startDate) +
+
+        " " +
+
+        formatTime(student.startDate) +
+
+        " | Duration: " +
+
+        formatDuration(elapsed) +
+
+        " | Limit: " +
+
+        student.capturedLimit +
+
+        "m | " +
+
+        (exceeded
+            ? "OVER LIMIT by " + formatDuration(exceededBy)
+            : "Within limit");
+
+}
+
+
+function removeActiveLog(id) {
+
+    const entry =
+        document.getElementById("active-log-" + id);
+
+    if (entry) entry.remove();
+
+}
+
+
+// ==========================================
+// COMPLETED LOG ENTRIES
+// ==========================================
+
+function addCompletedLog(record) {
+
+    const container =
+        document.getElementById("logContainer");
+
+    const empty =
+        document.getElementById("emptyLog");
+
+    if (empty) empty.remove();
+
+    const entry =
+        document.createElement("div");
+
+    entry.className =
+        record.exceeded
+            ? "log-entry overdue"
+            : "log-entry normal";
+
+    const result =
+        record.exceeded
+
+        ? "OVER LIMIT by " +
+          formatDuration(record.exceededBy)
+
+        : "Within limit";
+
+    entry.textContent =
+
+        "RETURNED | " +
+
+        record.name +
+
+        " | Left: " +
+
+        formatDate(record.departure) +
+
+        " " +
+
+        formatTime(record.departure) +
+
+        " | Returned: " +
+
+        formatDate(record.arrival) +
+
+        " " +
+
+        formatTime(record.arrival) +
+
+        " | Total: " +
+
+        formatDuration(record.duration) +
+
+        " | Limit: " +
+
+        record.limit +
+
+        "m | " +
+
+        result;
+
+    container.appendChild(entry);
+
+    container.scrollTop = container.scrollHeight;
+
+    updateLogCount();
+
+}
+
+
+// ==========================================
+// MASTER TIMER UPDATE
+// ==========================================
+
+function updateAllTimers() {
 
     students.forEach(student => {
 
-        if (student.startTime !== null) {
+        if (student.isOut) {
 
-            updateStudentButton(student);
+            updateStudentTimer(student);
+
+            renderActiveLog(student);
 
         }
 
@@ -691,102 +1135,30 @@ function updateLimit() {
 
 
 // ==========================================
-// DISPLAY ACTIVITY LOG
+// STATUS COUNTERS
 // ==========================================
 
-function renderLogs() {
+function updateStatus() {
 
-    const container = document.getElementById("logList");
+    const out =
+        students.filter(s => s.isOut).length;
 
-    container.innerHTML = "";
+    document.getElementById("studentCount").textContent =
 
-    if (logs.length === 0) {
+        students.length + " Students";
 
-        const empty = document.createElement("div");
+    document.getElementById("outCount").textContent =
 
-        empty.className = "empty";
+        out + " Currently Out";
 
-        empty.textContent = "No completed hallpasses yet.";
+}
 
-        container.appendChild(empty);
 
-        return;
+function updateLogCount() {
 
-    }
+    document.getElementById("logCount").textContent =
 
-    logs.forEach(log => {
-
-        const entry = document.createElement("div");
-
-        const exceeded = log.duration > timeLimit * 60000;
-
-        entry.className = "log-entry";
-
-        if (exceeded) {
-
-            entry.classList.add("exceeded");
-
-        }
-
-        // Date and time of return.
-
-        const date = new Date(log.endTime);
-
-        const dateString = date.toLocaleDateString();
-
-        const timeString = date.toLocaleTimeString([], {
-
-            hour: "2-digit",
-
-            minute: "2-digit",
-
-            second: "2-digit"
-
-        });
-
-        const timestamp = document.createElement("span");
-
-        timestamp.className = "log-time";
-
-        timestamp.textContent = dateString + " " + timeString;
-
-        const name = document.createElement("span");
-
-        name.className = "log-name";
-
-        name.textContent = log.name;
-
-        const duration = document.createElement("span");
-
-        duration.className = "log-duration";
-
-        duration.textContent = formatDuration(log.duration);
-
-        entry.appendChild(timestamp);
-
-        entry.appendChild(document.createTextNode(" | "));
-
-        entry.appendChild(name);
-
-        entry.appendChild(document.createTextNode(" | "));
-
-        entry.appendChild(duration);
-
-        if (exceeded) {
-
-            const label = document.createElement("span");
-
-            label.className = "overdue-label";
-
-            label.textContent = "OVER LIMIT";
-
-            entry.appendChild(label);
-
-        }
-
-        container.appendChild(entry);
-
-    });
+        logs.length + " completed entries";
 
 }
 
@@ -797,7 +1169,109 @@ function renderLogs() {
 
 async function copyLog() {
 
-    if (logs.length === 0) {
+    const entries = [
+
+        "SCHOOL HALLPASS ACTIVITY LOG",
+
+        "========================================"
+
+    ];
+
+    logs.forEach(record => {
+
+        const result = record.exceeded
+
+            ? "OVER LIMIT by " +
+              formatDuration(record.exceededBy)
+
+            : "Within limit";
+
+        entries.push(
+
+            "RETURNED | " +
+
+            record.name +
+
+            " | Left: " +
+
+            formatDate(record.departure) +
+
+            " " +
+
+            formatTime(record.departure) +
+
+            " | Returned: " +
+
+            formatDate(record.arrival) +
+
+            " " +
+
+            formatTime(record.arrival) +
+
+            " | Total: " +
+
+            formatDuration(record.duration) +
+
+            " | Limit: " +
+
+            record.limit +
+
+            "m | " +
+
+            result
+
+        );
+
+    });
+
+    // Include students who are still out.
+
+    students.filter(s => s.isOut).forEach(student => {
+
+        const elapsed =
+            Date.now() - student.startTime;
+
+        const limit =
+            student.capturedLimit * 60 * 1000;
+
+        const exceeded =
+            elapsed > limit;
+
+        entries.push(
+
+            "OUT | " +
+
+            student.name +
+
+            " | Left: " +
+
+            formatDate(student.startDate) +
+
+            " " +
+
+            formatTime(student.startDate) +
+
+            " | Duration: " +
+
+            formatDuration(elapsed) +
+
+            " | Limit: " +
+
+            student.capturedLimit +
+
+            "m | " +
+
+            (exceeded
+                ? "OVER LIMIT by " +
+                  formatDuration(elapsed - limit)
+                : "Within limit")
+
+        );
+
+    });
+
+    if (logs.length === 0 &&
+        !students.some(s => s.isOut)) {
 
         alert("There are no log entries to copy.");
 
@@ -805,63 +1279,35 @@ async function copyLog() {
 
     }
 
-    const text = logs.map(log => {
-
-        const date = new Date(log.endTime);
-
-        const dateString = date.toLocaleDateString();
-
-        const timeString = date.toLocaleTimeString();
-
-        const exceeded = log.duration > timeLimit * 60000;
-
-        return (
-
-            dateString + " " +
-
-            timeString + " | " +
-
-            log.name + " | " +
-
-            formatDuration(log.duration) +
-
-            (exceeded ? " | OVER LIMIT" : "")
-
-        );
-
-    }).join("\n");
+    const text = entries.join("\n");
 
     try {
 
         await navigator.clipboard.writeText(text);
 
-        alert("All log entries have been copied!");
+        alert("✓ All log entries copied to clipboard!");
 
     } catch (error) {
 
-        // Fallback for browsers without clipboard access.
+        // Fallback for browsers without clipboard permission.
 
-        const temp = document.createElement("textarea");
+        const textarea =
+            document.createElement("textarea");
 
-        temp.value = text;
+        textarea.value = text;
 
-        document.body.appendChild(temp);
+        document.body.appendChild(textarea);
 
-        temp.select();
+        textarea.select();
 
-        const successful = document.execCommand("copy");
+        const success =
+            document.execCommand("copy");
 
-        temp.remove();
+        textarea.remove();
 
-        if (successful) {
-
-            alert("All log entries have been copied!");
-
-        } else {
-
-            alert("Unable to copy automatically. Please use a secure browser connection.");
-
-        }
+        alert(success
+            ? "✓ All log entries copied to clipboard!"
+            : "Unable to copy. Please use a secure browser context.");
 
     }
 
@@ -869,10 +1315,16 @@ async function copyLog() {
 
 
 // ==========================================
-// INITIALIZE
+// START APPLICATION
 // ==========================================
 
 loadStudentFile();
+
+timerInterval = setInterval(() => {
+
+    updateAllTimers();
+
+}, 1000);
 
 </script>
 
