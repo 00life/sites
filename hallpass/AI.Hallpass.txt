@@ -1,0 +1,13 @@
+I would like to create single html files that contains html, CSS, and Javascript.
+This is a school hallpass website where initially you would input multiple student names in a textarea, and the page will clear
+and show a list of those names with a button beside the name that when pressed, it will stay pressed and indicate how long
+that student has been out of the classroom (a changing time count), until the student returns and presses the same button again to stop the count.
+Beside the list, is text log that indicate the date and time and total time count of how long the student was out of the classroom.
+There should be a input button that you can enter the time limit (default 15 minutes) that will highlight the entries in the log
+of all the students who when passed that time limit.
+The log entries should be organized to fit one line, and it should also indicate via text if they exceed their time limit.
+Do not put any reset buttons to reset the page or log entries.  
+Put a button to copy all the log entries, so they can be pasted elsewhere.
+If the webpage is refreshed, it should reset the whole page including the log entries.
+If there is a text file in same folder as the html files, use the names on that file (by default) to create the list of students. 
+Display the full code.
