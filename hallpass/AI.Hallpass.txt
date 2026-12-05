@@ -5,9 +5,11 @@ that student has been out of the classroom (a changing time count), until the st
 Beside the list, is text log that indicate the date and time and total time count of how long the student was out of the classroom.
 There should be a input button that you can enter the time limit (default 15 minutes) that will highlight the entries in the log
 of all the students who when passed that time limit.
-The log entries should be organized to fit one line, and it should also indicate via text if they exceed their time limit.
+The log entries should be organized to fit one line, and it should also indicate via text 
+what their time limit was before pressing their button, and if they exceed that record time limit and by how much.
 Do not put any reset buttons to reset the page or log entries.  
 Put a button to copy all the log entries, so they can be pasted elsewhere.
 If the webpage is refreshed, it should reset the whole page including the log entries.
-If there is a text file in same folder as the html files, use the names on that file (by default) to create the list of students. 
+If there is a text file in same folder as the html files, use the names on that file (by default) to create the list of students.
+Have the website fit on screen, and add scrolling where appropriate.
 Display the full code.
