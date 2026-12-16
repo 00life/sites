@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MP3 Alarm Clock & Countdown Timer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #22c55e;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    .clock-display {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .current-time {
+      font-size: 2.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .current-date {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background-color: var(--bg);
+      padding: 6px;
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* Panels */
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    input[type="time"] {
+      width: 100%;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1.25rem;
+      color-scheme: dark;
+    }
+
+    .countdown-inputs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .countdown-inputs input {
+      width: 100%;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      text-align: center;
+    }
+
+    .countdown-inputs span {
+      display: block;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* File Upload */
+    .file-upload {
+      border: 1px dashed var(--border);
+      background-color: var(--bg);
+      padding: 14px;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .file-upload:hover {
+      border-color: var(--accent);
+    }
+
+    .file-upload input {
+      display: none;
+    }
+
+    .file-name {
+      font-size: 0.9rem;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .file-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    .fade-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    select {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-small {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      border-color: var(--accent);
+    }
+
+    /* Action Buttons */
+    .btn-primary {
+      width: 100%;
+      background-color: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      width: 100%;
+      background-color: var(--danger);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger-hover);
+    }
+
+    /* Status Box */
+    .status-box {
+      margin-top: 24px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      display: none;
+    }
+
+    .status-box.visible {
+      display: block;
+    }
+
+    .status-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .status-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 8px 0;
+      color: var(--success);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .volume-status {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: none;
+    }
+
+    /* Ringing Animation */
+    .ringing {
+      animation: pulse 1s infinite;
+      border-color: var(--danger);
+    }
+
+    .ringing .status-value {
+      color: var(--danger);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="appCard">
+    <!-- Live Clock -->
+    <div class="clock-display">
+      <div class="current-time" id="liveClock">00:00:00</div>
+      <div class="current-date" id="liveDate">Loading date...</div>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="alarm">Alarm Clock</button>
+      <button class="tab-btn" data-mode="timer">Countdown Timer</button>
+    </div>
+
+    <!-- Alarm Panel -->
+    <div class="panel active" id="alarmPanel">
+      <div class="form-group">
+        <label for="alarmTimeInput">Set Alarm Time</label>
+        <input type="time" id="alarmTimeInput" required>
+      </div>
+    </div>
+
+    <!-- Countdown Panel -->
+    <div class="panel" id="timerPanel">
+      <div class="form-group">
+        <label>Set Countdown Duration</label>
+        <div class="countdown-inputs">
+          <div>
+            <input type="number" id="hoursInput" min="0" max="99" value="0">
+            <span>Hours</span>
+          </div>
+          <div>
+            <input type="number" id="minutesInput" min="0" max="59" value="5">
+            <span>Minutes</span>
+          </div>
+          <div>
+            <input type="number" id="secondsInput" min="0" max="59" value="0">
+            <span>Seconds</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MP3 Upload Section -->
+    <div class="form-group">
+      <label>Alarm Sound (MP3 / Audio File)</label>
+      <label class="file-upload" for="mp3Input">
+        <div class="file-name" id="fileNameDisplay">Choose an MP3 file...</div>
+        <div class="file-hint">Falls back to built-in beep if no file is chosen</div>
+        <input type="file" id="mp3Input" accept="audio/*">
+      </label>
+
+      <div class="audio-controls">
+        <label style="margin:0; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="loopAudio" checked> Loop audio until stopped
+        </label>
+        <button type="button" class="btn-small" id="testAudioBtn">Test Sound</button>
+      </div>
+
+      <div class="fade-control">
+        <label for="fadeDuration" style="margin:0;">Gradual Volume Fade-In</label>
+        <select id="fadeDuration">
+          <option value="0">Off (Instant 100%)</option>
+          <option value="5">5 seconds</option>
+          <option value="10" selected>10 seconds</option>
+          <option value="20">20 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Main Action Buttons -->
+    <button type="button" class="btn-primary" id="startBtn">Set Alarm</button>
+    <button type="button" class="btn-danger" id="cancelBtn" style="display:none;">Cancel</button>
+
+    <!-- Active Countdown / Alarm Status -->
+    <div class="status-box" id="statusBox">
+      <div class="status-label" id="statusLabel">Time Remaining</div>
+      <div class="status-value" id="statusValue">00:00:00</div>
+      <div class="volume-status" id="volumeStatus">Volume: 0%</div>
+      <button type="button" class="btn-danger" id="stopAlarmBtn" style="display:none;">Stop Alarm</button>
+    </div>
+  </div>
+
+  <!-- Hidden Audio Player -->
+  <audio id="audioPlayer"></audio>
+
+  <script>
+    // DOM Elements
+    const liveClock = document.getElementById('liveClock');
+    const liveDate = document.getElementById('liveDate');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const alarmPanel = document.getElementById('alarmPanel');
+    const timerPanel = document.getElementById('timerPanel');
+    const alarmTimeInput = document.getElementById('alarmTimeInput');
+    const hoursInput = document.getElementById('hoursInput');
+    const minutesInput = document.getElementById('minutesInput');
+    const secondsInput = document.getElementById('secondsInput');
+    const mp3Input = document.getElementById('mp3Input');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const loopAudio = document.getElementById('loopAudio');
+    const fadeDurationSelect = document.getElementById('fadeDuration');
+    const testAudioBtn = document.getElementById('testAudioBtn');
+    const startBtn = document.getElementById('startBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const statusBox = document.getElementById('statusBox');
+    const statusLabel = document.getElementById('statusLabel');
+    const statusValue = document.getElementById('statusValue');
+    const volumeStatus = document.getElementById('volumeStatus');
+    const stopAlarmBtn = document.getElementById('stopAlarmBtn');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const appCard = document.getElementById('appCard');
+
+    // State Variables
+    let currentMode = 'alarm'; // 'alarm' or 'timer'
+    let targetTimestamp = null;
+    let countdownInterval = null;
+    let fadeInterval = null;
+    let currentGainMultiplier = 1;
+    let isRinging = false;
+    let isTestingAudio = false;
+    let audioFileURL = null;
+    let fallbackBeepInterval = null;
+    let audioCtx = null;
+
+    // 1. Live Clock Update
+    function updateLiveClock() {
+      const now = new Date();
+      liveClock.textContent = now.toLocaleTimeString([], { hour12: false });
+      liveDate.textContent = now.toLocaleDateString([], {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+
+    // Set default alarm input to 1 minute from now
+    const defaultTime = new Date(Date.now() + 60000);
+    alarmTimeInput.value = defaultTime.toTimeString().slice(0, 5);
+
+    // 2. Tab Switching
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (countdownInterval || isRinging) return;
+
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+
+        if (currentMode === 'alarm') {
+          alarmPanel.classList.add('active');
+          timerPanel.classList.remove('active');
+          startBtn.textContent = 'Set Alarm';
+        } else {
+          timerPanel.classList.add('active');
+          alarmPanel.classList.remove('active');
+          startBtn.textContent = 'Start Countdown';
+        }
+      });
+    });
+
+    // 3. Handle MP3 File Upload
+    mp3Input.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        if (audioFileURL) URL.revokeObjectURL(audioFileURL);
+        audioFileURL = URL.createObjectURL(file);
+        audioPlayer.src = audioFileURL;
+        fileNameDisplay.textContent = `Selected: ${file.name}`;
+      }
+    });
+
+    // 4. Audio Playback, Fade-In & Web Audio Fallback
+    function playFallbackBeep() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+
+      const peakGain = Math.max(0.002, 0.35 * currentGainMultiplier);
+      gain.gain.setValueAtTime(peakGain, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.4);
+    }
+
+    function applyVolumeFade(durationSec) {
+      if (fadeInterval) {
+        clearInterval(fadeInterval);
+        fadeInterval = null;
+      }
+
+      if (durationSec <= 0) {
+        currentGainMultiplier = 1;
+        audioPlayer.volume = 1;
+        volumeStatus.textContent = 'Volume: 100%';
+        return;
+      }
+
+      const startTime = Date.now();
+      const durationMs = durationSec * 1000;
+      currentGainMultiplier = 0.01;
+      audioPlayer.volume = 0.01;
+      volumeStatus.textContent = 'Volume: 1% (Fading in...)';
+
+      fadeInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const progress = Math.min(elapsed / durationMs, 1);
+
+        // Smooth quadratic ease-in curve for natural perceived loudness
+        const easedVolume = Math.max(0.01, progress * progress);
+        currentGainMultiplier = easedVolume;
+        audioPlayer.volume = easedVolume;
+
+        const pct = Math.round(easedVolume * 100);
+        volumeStatus.textContent = progress < 1
+          ? `Volume: ${pct}% (Fading in...)`
+          : 'Volume: 100%';
+
+        if (progress >= 1) {
+          clearInterval(fadeInterval);
+          fadeInterval = null;
+        }
+      }, 100);
+    }
+
+    function startSound(forceLoop, fadeSeconds = 0) {
+      applyVolumeFade(fadeSeconds);
+
+      if (audioFileURL) {
+        audioPlayer.loop = forceLoop;
+        audioPlayer.currentTime = 0;
+        audioPlayer.play().catch(err => console.error("Playback blocked:", err));
+      } else {
+        playFallbackBeep();
+        if (forceLoop) {
+          fallbackBeepInterval = setInterval(playFallbackBeep, 800);
+        }
+      }
+    }
+
+    function stopSound() {
+      if (fadeInterval) {
+        clearInterval(fadeInterval);
+        fadeInterval = null;
+      }
+      audioPlayer.pause();
+      audioPlayer.currentTime = 0;
+      audioPlayer.volume = 1;
+      currentGainMultiplier = 1;
+
+      if (fallbackBeepInterval) {
+        clearInterval(fallbackBeepInterval);
+        fallbackBeepInterval = null;
+      }
+      isTestingAudio = false;
+      testAudioBtn.textContent = 'Test Sound';
+      volumeStatus.style.display = 'none';
+    }
+
+    // Test Sound Button (Uses selected fade-in duration so you can preview it)
+    testAudioBtn.addEventListener('click', () => {
+      if (isTestingAudio) {
+        stopSound();
+      } else {
+        isTestingAudio = true;
+        testAudioBtn.textContent = 'Stop Test';
+        const fadeSec = parseInt(fadeDurationSelect.value, 10) || 0;
+        startSound(false, fadeSec);
+
+        audioPlayer.onended = () => {
+          stopSound();
+        };
+        if (!audioFileURL) {
+          setTimeout(() => {
+            if (isTestingAudio) stopSound();
+          }, Math.max(600, fadeSec * 1000));
+        }
+      }
+    });
+
+    // 5. Formatting Helper
+    function formatRemaining(ms) {
+      if (ms <= 0) return '00:00:00';
+      const totalSeconds = Math.ceil(ms / 1000);
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    // 6. Start Alarm or Countdown
+    startBtn.addEventListener('click', () => {
+      stopSound();
+      const now = Date.now();
+
+      if (currentMode === 'alarm') {
+        const timeVal = alarmTimeInput.value;
+        if (!timeVal) {
+          alert('Please select a valid alarm time.');
+          return;
+        }
+        const [hours, minutes] = timeVal.split(':').map(Number);
+        const alarmDate = new Date();
+        alarmDate.setHours(hours, minutes, 0, 0);
+
+        if (alarmDate.getTime() <= now) {
+          alarmDate.setDate(alarmDate.getDate() + 1);
+        }
+
+        targetTimestamp = alarmDate.getTime();
+        statusLabel.textContent = `Alarm set for ${alarmDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} — Time Remaining`;
+      } else {
+        const hrs = parseInt(hoursInput.value, 10) || 0;
+        const mins = parseInt(minutesInput.value, 10) || 0;
+        const secs = parseInt(secondsInput.value, 10) || 0;
+        const totalMs = ((hrs * 3600) + (mins * 60) + secs) * 1000;
+
+        if (totalMs <= 0) {
+          alert('Please enter a countdown duration greater than 0 seconds.');
+          return;
+        }
+
+        targetTimestamp = now + totalMs;
+        statusLabel.textContent = 'Countdown Remaining';
+      }
+
+      // Update UI to Active State
+      startBtn.style.display = 'none';
+      cancelBtn.style.display = 'block';
+      stopAlarmBtn.style.display = 'none';
+      volumeStatus.style.display = 'none';
+      statusBox.classList.add('visible');
+      appCard.classList.remove('ringing');
+
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      updateCountdown();
+      countdownInterval = setInterval(updateCountdown, 250);
+    });
+
+    // 7. Countdown Loop & Trigger
+    function updateCountdown() {
+      const remaining = targetTimestamp - Date.now();
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+        triggerAlarm();
+      } else {
+        statusValue.textContent = formatRemaining(remaining);
+      }
+    }
+
+    function triggerAlarm() {
+      isRinging = true;
+      statusLabel.textContent = currentMode === 'alarm' ? 'ALARM RINGING!' : 'TIME IS UP!';
+      statusValue.textContent = '00:00:00';
+      appCard.classList.add('ringing');
+      cancelBtn.style.display = 'none';
+      stopAlarmBtn.style.display = 'block';
+      volumeStatus.style.display = 'block';
+
+      const fadeSec = parseInt(fadeDurationSelect.value, 10) || 0;
+      startSound(loopAudio.checked, fadeSec);
+    }
+
+    // 8. Cancel or Stop Alarm
+    function resetState() {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+      isRinging = false;
+      targetTimestamp = null;
+      stopSound();
+
+      appCard.classList.remove('ringing');
+      statusBox.classList.remove('visible');
+      cancelBtn.style.display = 'none';
+      stopAlarmBtn.style.display = 'none';
+      startBtn.style.display = 'block';
+    }
+
+    cancelBtn.addEventListener('click', resetState);
+    stopAlarmBtn.addEventListener('click', resetState);
+  </script>
+</body>
+</html>
