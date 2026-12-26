@@ -3,1801 +3,820 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zener ESP Laboratory</title>
-
 <style>
 :root {
-    --bg:#10131d;
-    --panel:#1a2030;
-    --panel2:#252d40;
-    --accent:#a78bfa;
-    --accent2:#7654d6;
-    --text:#edf0fa;
-    --muted:#a0abc0;
-    --green:#48d597;
-    --red:#ff7185;
-    --border:#343e55;
+  --bg: #0b0d18;
+  --panel: #14182a;
+  --panel2: #1b2035;
+  --line: #2b3350;
+  --text: #edf0ff;
+  --muted: #929bb8;
+  --purple: #9b7bff;
+  --cyan: #55d9e8;
+  --green: #5de0a0;
+  --red: #ff7187;
+  --gold: #f4cb75;
 }
-
-* { box-sizing:border-box; }
-
+* { box-sizing: border-box; }
 body {
-    margin:0;
-    background:var(--bg);
-    color:var(--text);
-    font-family:Arial,sans-serif;
-    font-size:14px;
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%, #29204d 0, transparent 38%),
+    radial-gradient(ellipse at 90% 15%, #123445 0, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  padding: 15px;
 }
-
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.app { max-width: 1120px; margin: auto; }
 header {
-    text-align:center;
-    padding:14px 10px;
-    background:linear-gradient(135deg,#191b32,#292044);
-    border-bottom:1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 13px;
 }
-
-header h1 {
-    margin:0;
-    font-size:23px;
-    letter-spacing:2px;
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 43px; height: 43px; border-radius: 13px;
+  display: grid; place-items: center;
+  font-size: 25px;
+  background: linear-gradient(135deg, #7655d9, #27aabd);
+  box-shadow: 0 5px 24px #6b50d955;
 }
-
-header p {
-    margin:5px 0 0;
-    color:var(--muted);
-    font-size:12px;
+h1 { font-size: clamp(20px, 3vw, 27px); margin: 0; letter-spacing: .4px; }
+.subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; }
+.header-tag {
+  border: 1px solid var(--line); color: var(--cyan);
+  background: #121b2b; padding: 7px 11px; border-radius: 30px;
+  font-size: 10px; letter-spacing: 1px; white-space: nowrap;
 }
-
-.container {
-    width:min(1050px,96%);
-    margin:12px auto;
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 275px;
+  gap: 12px;
+  align-items: start;
 }
-
+.main { min-width: 0; }
 .panel {
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:12px;
-    margin-bottom:10px;
+  background: linear-gradient(145deg, #171c30, #111626);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 13px;
+  box-shadow: 0 9px 30px #0003;
 }
-
-h2 {
-    color:var(--accent);
-    font-size:17px;
-    margin:0 0 8px;
+.modes {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 7px; margin-bottom: 11px;
 }
-
-h3 {
-    font-size:14px;
-    margin:8px 0;
+.mode {
+  border: 1px solid var(--line); background: #171c2e;
+  color: var(--muted); border-radius: 10px;
+  padding: 10px 6px; font-weight: 700; font-size: 12px;
+  transition: .2s;
 }
-
-p {
-    line-height:1.4;
-    margin:6px 0;
+.mode span { display: block; font-size: 19px; margin-bottom: 3px; }
+.mode.active {
+  color: white; border-color: var(--purple);
+  background: linear-gradient(135deg, #38265f, #1d3550);
+  box-shadow: inset 0 0 16px #9b7bff18;
 }
-
-.muted {
-    color:var(--muted);
-    font-size:12px;
+.section-head {
+  display: flex; justify-content: space-between;
+  align-items: center; gap: 8px; margin-bottom: 10px;
 }
-
-button,select,input {
-    font-family:inherit;
+.section-head h2 { font-size: 15px; margin: 0; }
+.small { font-size: 11px; color: var(--muted); }
+.settings-row {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 8px; margin-bottom: 10px;
 }
-
-button { cursor:pointer; }
-
-button:disabled {
-    opacity:.45;
-    cursor:not-allowed;
+.settings-row label { color: var(--muted); font-size: 11px; }
+select, input[type="number"] {
+  background: #0e1322; color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px;
+  padding: 7px 9px; outline: none; font-size: 12px;
 }
-
-button:focus-visible,select:focus-visible {
-    outline:2px solid var(--accent);
-    outline-offset:2px;
+select:focus, input:focus { border-color: var(--purple); }
+.stage {
+  background:
+    radial-gradient(circle at center, #252b48, #111729 72%);
+  border: 1px solid #343c5d;
+  border-radius: 13px; min-height: 190px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; padding: 15px; text-align: center;
+  position: relative; overflow: hidden;
 }
-
-.primary {
-    background:var(--accent2);
-    color:white;
-    border:0;
-    border-radius:6px;
-    padding:9px 15px;
-    font-size:13px;
+.stage-label {
+  color: var(--muted); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 12px;
 }
-
-.primary:hover:not(:disabled) {
-    background:#9476ed;
+.card {
+  width: 125px; height: 145px; border-radius: 12px;
+  background: linear-gradient(145deg, #f9f8ff, #dce4f6);
+  color: #17172a; display: grid; place-items: center;
+  font-size: 76px; box-shadow: 0 10px 35px #0007;
+  border: 5px solid white;
 }
-
-.secondary {
-    background:var(--panel2);
-    color:white;
-    border:1px solid var(--border);
-    border-radius:6px;
-    padding:8px 12px;
-    font-size:12px;
+.card.hidden {
+  background: repeating-linear-gradient(45deg, #302553, #302553 8px, #211c3c 8px, #211c3c 16px);
+  border: 2px solid #8e78d9;
+  color: #b9aaff; font-size: 39px;
 }
-
-.danger {
-    background:#552936;
-    color:white;
-    border:1px solid #a94c61;
-    border-radius:6px;
-    padding:8px 12px;
+.stage-note { color: var(--muted); font-size: 11px; margin-top: 10px; }
+.actions {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 7px; margin-top: 11px;
 }
-
-select {
-    background:#101624;
-    color:white;
-    border:1px solid var(--border);
-    border-radius:6px;
-    padding:7px;
-    font-size:12px;
-    max-width:100%;
+.btn {
+  border: 1px solid var(--line); border-radius: 9px;
+  padding: 9px 14px; font-size: 12px; font-weight: 700;
+  color: var(--text); background: #222941;
 }
-
-.settings {
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:10px;
+.btn.primary {
+  color: #101323; border: none;
+  background: linear-gradient(110deg, #a68aff, #58d9e7);
 }
-
-.setting {
-    display:flex;
-    flex-direction:column;
-    gap:4px;
+.btn.success { background: #183b35; border-color: #2d8269; }
+.btn.danger { background: #3a202d; border-color: #743448; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.guess-area { margin-top: 13px; }
+.guess-title { text-align: center; color: var(--muted); font-size: 11px; margin-bottom: 8px; }
+.symbol-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
 }
-
-label {
-    color:var(--muted);
-    font-size:12px;
+.symbol-choice {
+  border: 1px solid var(--line); border-radius: 10px;
+  min-height: 67px; background: #171d30; color: white;
+  font-size: 29px; display: flex; align-items: center;
+  justify-content: center; flex-direction: column; gap: 2px;
 }
-
-.checkline {
-    display:flex;
-    align-items:center;
-    gap:6px;
+.symbol-choice small { font-size: 9px; color: var(--muted); }
+.symbol-choice:hover:not(:disabled) {
+  border-color: var(--cyan); background: #203344;
 }
-
-details {
-    background:var(--panel2);
-    border:1px solid var(--border);
-    border-radius:7px;
-    padding:9px 11px;
-    margin-bottom:10px;
+.symbol-choice:disabled { opacity: .45; cursor: default; }
+.symbol-choice.selected {
+  border: 2px solid var(--cyan); background: #1c3b49;
 }
-
-summary {
-    cursor:pointer;
-    color:var(--accent);
-    font-weight:bold;
-    font-size:13px;
+.feedback {
+  margin-top: 11px; padding: 10px 12px;
+  border-radius: 10px; background: #101727;
+  border: 1px solid var(--line); font-size: 12px;
+  min-height: 39px; color: var(--muted);
 }
-
-details .settings {
-    padding-top:10px;
+.feedback.good { color: var(--green); border-color: #28694f; }
+.feedback.bad { color: var(--red); border-color: #713647; }
+.feedback.info { color: var(--cyan); border-color: #285968; }
+.progress-wrap { margin-top: 12px; }
+.progress-top {
+  display: flex; justify-content: space-between;
+  color: var(--muted); font-size: 10px; margin-bottom: 5px;
 }
-
-.tabs {
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:7px;
-    margin-bottom:10px;
+.progress { height: 6px; border-radius: 9px; background: #252c43; overflow: hidden; }
+.progress > div {
+  height: 100%; width: 0; border-radius: 9px;
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+  transition: width .3s;
 }
-
-.tab {
-    background:var(--panel);
-    color:var(--text);
-    border:1px solid var(--border);
-    border-radius:7px;
-    padding:11px 5px;
-    font-size:13px;
-}
-
-.tab.active {
-    background:var(--accent2);
-    border-color:var(--accent);
-}
-
-.test-panel {
-    min-height:290px;
-}
-
 .stats {
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:7px;
-    margin:10px 0;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 7px; margin-top: 11px;
 }
-
 .stat {
-    background:var(--panel2);
-    border-radius:7px;
-    padding:8px;
-    text-align:center;
-    color:var(--muted);
-    font-size:11px;
+  background: #101626; border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px; text-align: center;
 }
-
-.stat strong {
-    display:block;
-    color:var(--accent);
-    font-size:19px;
-    margin-top:4px;
-}
-
-.progress-track {
-    height:5px;
-    background:var(--panel2);
-    border-radius:5px;
-    overflow:hidden;
-}
-
-.progress-fill {
-    height:100%;
-    width:0;
-    background:var(--accent);
-    transition:width .2s;
-}
-
-.card-area {
-    display:flex;
-    justify-content:center;
-    margin:12px 0;
-}
-
-.zener-card {
-    width:95px;
-    height:130px;
-    background:white;
-    border:4px solid #d9dce5;
-    border-radius:9px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    box-shadow:0 4px 15px #0005;
-}
-
-.zener-card svg {
-    width:70px;
-    height:90px;
-}
-
-.card-back {
-    background:repeating-linear-gradient(
-        45deg,#31245a,#31245a 7px,
-        #49367c 7px,#49367c 14px
-    );
-}
-
-.card-back::after {
-    content:"?";
-    font-size:55px;
-    color:white;
-    font-weight:bold;
-}
-
-.choices {
-    display:grid;
-    grid-template-columns:repeat(5,1fr);
-    gap:8px;
-    max-width:440px;
-    margin:12px auto;
-}
-
-.choice {
-    background:white;
-    border:2px solid transparent;
-    border-radius:7px;
-    min-height:65px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-}
-
-.choice svg {
-    width:40px;
-    height:48px;
-}
-
-.choice:hover:not(:disabled) {
-    border-color:var(--accent);
-}
-
+.stat strong { display: block; font-size: 19px; color: var(--cyan); }
+.stat span { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; }
+.side { display: flex; flex-direction: column; gap: 11px; }
+.side h3 { font-size: 13px; margin: 0 0 9px; }
 .reference-grid {
-    display:grid;
-    grid-template-columns:repeat(5,1fr);
-    gap:8px;
-    max-width:500px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
 }
-
-.reference-item {
-    text-align:center;
-    color:var(--muted);
-    font-size:11px;
+.reference {
+  text-align: center; padding: 8px 2px;
+  background: #101626; border: 1px solid var(--line);
+  border-radius: 8px;
 }
-
-.reference-card {
-    height:85px;
-    background:white;
-    border:3px solid #d9dce5;
-    border-radius:7px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin-bottom:5px;
+.reference b { font-size: 24px; display: block; }
+.reference span { font-size: 9px; color: var(--muted); }
+.guide-text { color: var(--muted); font-size: 11px; line-height: 1.55; margin-top: 9px; }
+details summary {
+  cursor: pointer; color: var(--text); font-size: 12px;
+  font-weight: 700; list-style: none;
+  display: flex; justify-content: space-between;
 }
-
-.reference-card svg {
-    width:48px;
-    height:58px;
+details summary::-webkit-details-marker { display: none; }
+details summary:after { content: "+"; color: var(--cyan); font-size: 17px; line-height: 12px; }
+details[open] summary:after { content: "−"; }
+.detail-content { margin-top: 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.history-list { max-height: 150px; overflow: auto; }
+.history-item {
+  padding: 7px 0; border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; gap: 8px;
+  font-size: 10px; color: var(--muted);
 }
-
-.notice {
-    background:#25213b;
-    border-left:3px solid var(--accent);
-    padding:8px 10px;
-    color:#c9c0e7;
-    font-size:11px;
-    line-height:1.5;
-    margin-top:9px;
-}
-
-.timer {
-    text-align:center;
-    font-size:18px;
-    font-weight:bold;
-    color:var(--accent);
-    margin:8px;
-}
-
-.timer.warning { color:var(--red); }
-
-.sequence {
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:center;
-    gap:6px;
-    margin:12px 0;
-}
-
-.sequence-slot {
-    width:49px;
-    height:65px;
-    background:var(--panel2);
-    border:1px solid var(--border);
-    border-radius:5px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-}
-
-.sequence-slot svg {
-    width:38px;
-    height:45px;
-    background:white;
-}
-
-.sequence-slot select {
-    width:100%;
-    height:100%;
-    padding:1px;
-    font-size:10px;
-}
-
-.hidden { display:none!important; }
-
-/* POPUP SYSTEM */
-
-.modal-overlay {
-    position:fixed;
-    inset:0;
-    background:rgba(0,0,0,.78);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:1000;
-    padding:15px;
-}
-
-.modal {
-    width:min(380px,100%);
-    background:#1d2537;
-    border:1px solid var(--accent);
-    border-radius:13px;
-    padding:20px;
-    text-align:center;
-    box-shadow:0 10px 50px #000a;
-    animation:popup .2s ease;
-}
-
-@keyframes popup {
-    from {
-        opacity:0;
-        transform:scale(.9);
-    }
-    to {
-        opacity:1;
-        transform:scale(1);
-    }
-}
-
-.modal h2 {
-    font-size:21px;
-    margin-bottom:8px;
-}
-
-.modal-symbol {
-    width:100px;
-    height:125px;
-    background:white;
-    border:4px solid #d9dce5;
-    border-radius:9px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    margin:12px auto;
-}
-
-.modal-symbol svg {
-    width:75px;
-    height:95px;
-}
-
-.modal-result {
-    font-size:19px;
-    font-weight:bold;
-    margin:10px;
-}
-
-.modal-result.correct { color:var(--green); }
-.modal-result.incorrect { color:var(--red); }
-
-.modal-info {
-    background:var(--panel2);
-    border-radius:7px;
-    padding:10px;
-    line-height:1.7;
-    font-size:13px;
-    margin:12px 0;
-}
-
-.modal button {
-    min-width:130px;
-}
-
-#historyList {
-    max-height:180px;
-    overflow:auto;
-    padding-left:20px;
-    color:var(--muted);
-    font-size:12px;
-}
-
-.history-entry {
-    border-bottom:1px solid var(--border);
-    padding:7px 0;
-    line-height:1.5;
-}
-
-.history-entry small {
-    display:block;
-    color:var(--muted);
-}
-
+.history-item strong { color: var(--text); }
 footer {
-    text-align:center;
-    color:var(--muted);
-    padding:10px;
-    font-size:11px;
+  color: #77809e; font-size: 10px; text-align: center;
+  margin: 12px 0 2px;
 }
-
-@media(max-width:550px) {
-    header h1 { font-size:19px; }
-    .container { width:97%; }
-    .panel { padding:9px; }
-    .tabs { gap:4px; }
-    .tab { font-size:11px; }
-    .settings { gap:8px; }
-    .choices { gap:4px; }
-    .choice { min-height:57px; }
-    .choice svg { width:32px;height:40px; }
-    .stats { gap:4px; }
-    .stat { padding:7px 3px; }
-    .stat strong { font-size:16px; }
+.hidden-el { display: none !important; }
+@media(max-width: 760px) {
+  body { padding: 9px; }
+  .layout { grid-template-columns: 1fr; }
+  .side { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .side .panel:last-child { grid-column: 1 / -1; }
+  .stage { min-height: 165px; }
+}
+@media(max-width: 440px) {
+  .side { grid-template-columns: 1fr; }
+  .side .panel:last-child { grid-column: auto; }
+  .header-tag { display: none; }
+  .mode { font-size: 10px; }
+  .symbol-choice { min-height: 57px; font-size: 25px; }
+  .card { width: 108px; height: 125px; font-size: 65px; }
 }
 </style>
 </head>
-
 <body>
-
-<header>
-    <h1>✧ ZENER ESP LABORATORY ✧</h1>
-    <p>Experimental Zener Card Perception Testing</p>
-</header>
-
-<div class="container">
-
-<!-- REFERENCE -->
-
-<details>
-    <summary>✧ Zener Card Reference — Show / Hide</summary>
-    <p class="muted">The five traditional Zener symbols.</p>
-    <div class="reference-grid" id="referenceGrid"></div>
-</details>
-
-<!-- SETTINGS -->
-
-<details>
-    <summary>⚙ Experiment Settings — Show / Hide</summary>
-
-    <div class="settings">
-
-        <div class="setting">
-            <label>Deck Type</label>
-            <select id="deckType">
-                <option value="standard">Traditional 25 Cards</option>
-                <option value="random">Independent Random</option>
-            </select>
-        </div>
-
-        <div class="setting">
-            <label>Timer Duration</label>
-            <select id="timerSeconds">
-                <option value="10">10 Seconds</option>
-                <option value="15" selected>15 Seconds</option>
-                <option value="30">30 Seconds</option>
-                <option value="60">60 Seconds</option>
-            </select>
-        </div>
-
-        <label class="checkline">
-            <input type="checkbox" id="timerEnabled">
-            Enable Timer
-        </label>
-
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">✧</div>
+      <div>
+        <h1>Zener ESP Laboratory</h1>
+        <div class="subtitle">A personal extrasensory perception experiment</div>
+      </div>
     </div>
+    <div class="header-tag">✦ EXPERIMENTAL SESSION</div>
+  </header>
 
-    <div class="notice">
-        Traditional deck: 25 shuffled cards, five copies of each symbol,
-        without replacement. Independent random mode allows repeats.
-    </div>
-</details>
-
-<!-- TEST NAVIGATION -->
-
-<div class="tabs">
-
-    <button class="tab active"
-        onclick="switchMode('telepathy',this)">
-        🧠 Telepathy
-    </button>
-
-    <button class="tab"
-        onclick="switchMode('clairvoyance',this)">
-        👁 Clairvoyance
-    </button>
-
-    <button class="tab"
-        onclick="switchMode('precognition',this)">
-        ⏳ Precognition
-    </button>
-
-</div>
-
-<!-- TELEPATHY -->
-
-<section class="panel test-panel" id="telepathy">
-
-    <h2>🧠 Telepathy Test</h2>
-
-    <p class="muted">
-        A sender focuses on a card. A receiver attempts to identify it.
-    </p>
-
-    <div class="settings">
-        <label>Cards:
-            <select id="telepathyLength">
-                <option value="5">5</option>
-                <option value="10" selected>10</option>
-                <option value="25">25</option>
-            </select>
-        </label>
-    </div>
-
-    <div id="telepathySetup">
-        <button class="primary" onclick="startTelepathy()">
-            Start Test
+  <div class="layout">
+    <main class="main">
+      <div class="modes">
+        <button class="mode active" data-mode="telepathy" onclick="switchMode('telepathy')">
+          <span>◉</span>Telepathy
         </button>
-    </div>
+        <button class="mode" data-mode="clairvoyance" onclick="switchMode('clairvoyance')">
+          <span>◇</span>Clairvoyance
+        </button>
+        <button class="mode" data-mode="precognition" onclick="switchMode('precognition')">
+          <span>✧</span>Precognition
+        </button>
+      </div>
 
-    <div id="telepathyGame" class="hidden">
+      <section class="panel">
+        <div class="section-head">
+          <h2 id="modeTitle">Telepathy Test</h2>
+          <span class="small" id="modeCount">25 trials</span>
+        </div>
+
+        <div class="settings-row">
+          <label for="trialCount">Trials</label>
+          <select id="trialCount">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="25" selected>25</option>
+            <option value="50">50</option>
+          </select>
+          <label for="deckMode">Deck</label>
+          <select id="deckMode">
+            <option value="balanced">Balanced deck</option>
+            <option value="random">Independent random</option>
+          </select>
+          <label for="timerLength">Timer</label>
+          <select id="timerLength">
+            <option value="0">Off</option>
+            <option value="10">10 sec</option>
+            <option value="20">20 sec</option>
+            <option value="30">30 sec</option>
+          </select>
+        </div>
+
+        <div class="stage">
+          <div class="stage-label" id="stageLabel">Sender's card</div>
+          <div class="card hidden" id="cardDisplay">✧</div>
+          <div class="stage-note" id="stageNote">Start a test to begin.</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="startBtn" onclick="startTest()">Start experiment</button>
+          <button class="btn" id="revealBtn" onclick="revealCard()" disabled>Reveal card</button>
+          <button class="btn" id="nextBtn" onclick="nextTrial()" disabled>Next trial →</button>
+          <button class="btn danger" id="resetBtn" onclick="resetTest()">Reset</button>
+        </div>
+
+        <div class="guess-area">
+          <div class="guess-title" id="guessTitle">Choose the symbol you believe is being transmitted</div>
+          <div class="symbol-grid" id="guessGrid"></div>
+        </div>
+
+        <div class="feedback" id="feedback" aria-live="polite">
+          Your experiment results will appear here.
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span id="progressText">Trial 0 of 25</span>
+            <span id="timerText">Timer off</span>
+          </div>
+          <div class="progress"><div id="progressBar"></div></div>
+        </div>
 
         <div class="stats">
-            <div class="stat">Card<strong id="tProgress">1/10</strong></div>
-            <div class="stat">Correct<strong id="tScore">0</strong></div>
-            <div class="stat">Accuracy<strong id="tAccuracy">0%</strong></div>
+          <div class="stat"><strong id="score">0</strong><span>Correct</span></div>
+          <div class="stat"><strong id="accuracy">0%</strong><span>Accuracy</span></div>
+          <div class="stat"><strong id="completed">0</strong><span>Completed</span></div>
         </div>
+      </section>
+    </main>
 
-        <div class="progress-track">
-            <div class="progress-fill" id="tBar"></div>
+    <aside class="side">
+      <section class="panel">
+        <h3>✧ Zener Symbol Guide</h3>
+        <div class="reference-grid">
+          <div class="reference"><b>○</b><span>Circle</span></div>
+          <div class="reference"><b>＋</b><span>Cross</span></div>
+          <div class="reference"><b>≋</b><span>Waves</span></div>
+          <div class="reference"><b>□</b><span>Square</span></div>
+          <div class="reference"><b>☆</b><span>Star</span></div>
         </div>
-
-        <div class="card-area">
-            <div class="zener-card card-back" id="tCard"></div>
+        <div class="guide-text">
+          The traditional Zener deck contains 25 cards: five copies of each of the five symbols.
         </div>
+      </section>
 
-        <div id="tSender">
-            <p>Sender: Look at and memorize the target.</p>
-            <button class="primary" onclick="revealTelepathy()">
-                Reveal Target
-            </button>
-        </div>
+      <section class="panel">
+        <details open>
+          <summary>How the tests work</summary>
+          <div class="detail-content">
+            <b>Telepathy:</b> A sender views a card and focuses on transmitting its symbol. The receiver guesses after the card is hidden.<br><br>
+            <b>Clairvoyance:</b> Guess the symbol on a card that remains hidden from view.<br><br>
+            <b>Precognition:</b> Predict the symbols before the target sequence is generated.
+          </div>
+        </details>
+      </section>
 
-        <div id="tReceiver" class="hidden">
-            <p>Receiver: Which symbol was being focused on?</p>
-            <div class="timer hidden" id="tTimer"></div>
-            <div class="choices" id="tChoices"></div>
-        </div>
+      <section class="panel">
+        <details>
+          <summary>Session history</summary>
+          <div class="detail-content">
+            <div class="history-list" id="historyList">No completed experiments yet.</div>
+            <div class="actions" style="justify-content:flex-start">
+              <button class="btn" onclick="exportHistory()">Export CSV</button>
+              <button class="btn danger" onclick="clearHistory()">Clear</button>
+            </div>
+          </div>
+        </details>
+      </section>
 
-    </div>
-</section>
+      <section class="panel">
+        <details>
+          <summary>Experiment notes</summary>
+          <div class="detail-content">
+            Each symbol has a 20% chance under a uniform random model. Results alone cannot establish ESP or prove a paranormal ability. Treat this as an informal experiment, not a validated scientific assessment.
+          </div>
+        </details>
+      </section>
+    </aside>
+  </div>
 
-<!-- CLAIRVOYANCE -->
-
-<section class="panel test-panel hidden" id="clairvoyance">
-
-    <h2>👁 Clairvoyance Test</h2>
-
-    <p class="muted">
-        Identify a hidden card without anyone viewing it beforehand.
-    </p>
-
-    <div class="settings">
-        <label>Cards:
-            <select id="clairvoyanceLength">
-                <option value="5">5</option>
-                <option value="10" selected>10</option>
-                <option value="25">25</option>
-            </select>
-        </label>
-    </div>
-
-    <div id="clairvoyanceSetup">
-        <button class="primary" onclick="startClairvoyance()">
-            Start Test
-        </button>
-    </div>
-
-    <div id="clairvoyanceGame" class="hidden">
-
-        <div class="stats">
-            <div class="stat">Card<strong id="cProgress">1/10</strong></div>
-            <div class="stat">Correct<strong id="cScore">0</strong></div>
-            <div class="stat">Accuracy<strong id="cAccuracy">0%</strong></div>
-        </div>
-
-        <div class="progress-track">
-            <div class="progress-fill" id="cBar"></div>
-        </div>
-
-        <div class="card-area">
-            <div class="zener-card card-back"></div>
-        </div>
-
-        <p>Which symbol is hidden?</p>
-
-        <div class="timer hidden" id="cTimer"></div>
-        <div class="choices" id="cChoices"></div>
-
-    </div>
-</section>
-
-<!-- PRECOGNITION -->
-
-<section class="panel test-panel hidden" id="precognition">
-
-    <h2>⏳ Precognition Test</h2>
-
-    <p class="muted">
-        Predict the sequence before the computer generates the cards.
-    </p>
-
-    <div class="settings">
-        <label>Sequence:
-            <select id="precognitionLength">
-                <option value="5">5</option>
-                <option value="10" selected>10</option>
-                <option value="25">25</option>
-            </select>
-        </label>
-    </div>
-
-    <div id="precognitionSetup">
-        <button class="primary" onclick="startPrecognition()">
-            Begin Predictions
-        </button>
-    </div>
-
-    <div id="precognitionGame" class="hidden">
-
-        <div class="timer hidden" id="pTimer"></div>
-
-        <p>Select a symbol for each position:</p>
-
-        <div class="sequence" id="predictionSlots"></div>
-
-        <button class="primary" id="submitPredictions"
-            onclick="submitPrecognition()">
-            Submit Predictions
-        </button>
-
-    </div>
-</section>
-
-<!-- HISTORY -->
-
-<details>
-    <summary>📊 Experiment History & Statistics</summary>
-
-    <div class="stats">
-        <div class="stat">Tests<strong id="totalTests">0</strong></div>
-        <div class="stat">Guesses<strong id="totalGuesses">0</strong></div>
-        <div class="stat">Accuracy<strong id="overallAccuracy">0%</strong></div>
-    </div>
-
-    <div class="settings">
-        <button class="primary" onclick="exportCSV()">
-            Export CSV
-        </button>
-
-        <button class="secondary" onclick="clearHistory()">
-            Clear History
-        </button>
-    </div>
-
-    <ul id="historyList"></ul>
-</details>
-
-<details>
-    <summary>About the Experiment</summary>
-
-    <p class="muted">
-        Zener cards were developed in the 1930s by psychologist
-        Karl Zener for experiments associated with J. B. Rhine.
-    </p>
-
-    <p class="muted">
-        Random guessing has an expected accuracy of 20%.
-        Statistical analysis calculates the chance of obtaining
-        an observed score or better under a random-guessing model.
-        These experiments do not establish paranormal abilities.
-    </p>
-</details>
-
-</div>
-
-<footer>
-    ZENER ESP LABORATORY · Experimental Card Testing
-</footer>
-
-<!-- GLOBAL ANSWER POPUP -->
-
-<div class="modal-overlay hidden" id="answerModal"
-    role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-
-    <div class="modal">
-
-        <h2 id="modalTitle">Experiment Result</h2>
-
-        <div id="modalResult" class="modal-result"></div>
-
-        <div id="modalSymbol" class="modal-symbol hidden"></div>
-
-        <div id="modalInfo" class="modal-info"></div>
-
-        <div id="modalExtra"></div>
-
-        <button class="primary" id="modalContinue">
-            Continue
-        </button>
-
-    </div>
+  <footer>ZENER ESP LABORATORY · Experimental results are for personal exploration only</footer>
 </div>
 
 <script>
-
-// ======================================
-// SYMBOLS
-// ======================================
-
 const symbols = [
-    "Circle",
-    "Cross",
-    "Waves",
-    "Square",
-    "Star"
+  {name:"Circle", value:"○"},
+  {name:"Cross", value:"＋"},
+  {name:"Waves", value:"≋"},
+  {name:"Square", value:"□"},
+  {name:"Star", value:"☆"}
 ];
 
-function symbolSVG(index) {
+const modes = {
+  telepathy: {
+    title:"Telepathy Test",
+    label:"Sender's card",
+    note:"The sender should focus on the card. Hide it before guessing.",
+    guess:"Choose the symbol you believe is being transmitted"
+  },
+  clairvoyance: {
+    title:"Clairvoyance Test",
+    label:"Hidden target",
+    note:"A target has been selected. Try to identify it without seeing it.",
+    guess:"Choose the symbol you believe is hidden"
+  },
+  precognition: {
+    title:"Precognition Test",
+    label:"Future target",
+    note:"Make your predictions before the target sequence is generated.",
+    guess:"Predict the first symbol in the future sequence"
+  }
+};
 
-    const common = `
-        fill="none"
-        stroke="#111"
-        stroke-width="5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-    `;
+let mode = "telepathy";
+let targets = [];
+let guesses = [];
+let trial = 0;
+let correct = 0;
+let running = false;
+let answered = false;
+let revealed = false;
+let timer = null;
+let secondsLeft = 0;
+let history = JSON.parse(localStorage.getItem("zenerHistory") || "[]");
 
-    let drawing="";
+const $ = id => document.getElementById(id);
+const randomSymbol = () => Math.floor(Math.random() * 5);
 
-    switch(index) {
+function makeDeck(count) {
+  if ($("deckMode").value === "random") {
+    return Array.from({length:count}, randomSymbol);
+  }
+  let deck = [];
+  while (deck.length < count) {
+    deck.push(0,1,2,3,4);
+  }
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck.slice(0, count);
+}
 
-        case 0:
-            drawing=`<circle cx="50" cy="50" r="34" ${common}/>`;
-            break;
+function switchMode(newMode) {
+  if (running && !confirm("Switching modes will end the current experiment. Continue?")) return;
+  stopTimer();
+  mode = newMode;
+  document.querySelectorAll(".mode").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
+  $("modeTitle").textContent = modes[mode].title;
+  $("stageLabel").textContent = modes[mode].label;
+  $("stageNote").textContent = modes[mode].note;
+  $("guessTitle").textContent = modes[mode].guess;
+  resetTest();
+}
 
-        case 1:
-            drawing=`<path d="M50 12 V88 M12 50 H88"
-                ${common} stroke-width="9"/>`;
-            break;
+function startTest() {
+  stopTimer();
+  const count = Number($("trialCount").value);
+  targets = mode === "precognition" ? [] : makeDeck(count);
+  guesses = [];
+  trial = 0;
+  correct = 0;
+  running = true;
+  answered = false;
+  revealed = false;
 
-        case 2:
-            drawing=`
-                <path d="
-                M25 10 C5 23 45 35 25 50
-                C5 65 45 77 25 90
-                M50 10 C30 23 70 35 50 50
-                C30 65 70 77 50 90
-                M75 10 C55 23 95 35 75 50
-                C55 65 95 77 75 90
-                " ${common}/>
-            `;
-            break;
+  $("startBtn").disabled = true;
+  $("trialCount").disabled = true;
+  $("deckMode").disabled = true;
+  $("timerLength").disabled = true;
+  $("nextBtn").disabled = true;
+  $("revealBtn").disabled = mode !== "telepathy";
+  $("feedback").className = "feedback info";
 
-        case 3:
-            drawing=`<rect x="17" y="17" width="66" height="66" ${common}/>`;
-            break;
+  if (mode === "precognition") {
+    $("feedback").textContent = "Make your prediction. The target sequence will only be generated after all predictions are submitted.";
+    $("stageNote").textContent = "Predict the symbols first. Targets have not yet been generated.";
+    $("cardDisplay").textContent = "?";
+    $("cardDisplay").classList.add("hidden");
+  } else {
+    $("feedback").textContent = "Experiment started. Select your guess when ready.";
+    prepareTrial();
+  }
+  renderGuesses();
+  updateStats();
+  updateProgress();
+  startTimer();
+}
 
-        case 4:
-            drawing=`
-                <polygon points="
-                50,7 61,38 94,38 67,58
-                78,91 50,70 22,91 33,58
-                6,38 39,38
-                " ${common}/>
-            `;
-            break;
+function prepareTrial() {
+  answered = false;
+  revealed = false;
+  $("nextBtn").disabled = true;
+  $("revealBtn").disabled = mode !== "telepathy";
+  $("stageLabel").textContent = modes[mode].label;
+  $("stageNote").textContent = mode === "telepathy"
+    ? "Sender: focus on the symbol, then hide the card for the receiver."
+    : "The target is hidden. Choose the symbol you think it is.";
+  $("cardDisplay").textContent = "✧";
+  $("cardDisplay").classList.add("hidden");
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "Waiting for your guess.";
+  renderGuesses();
+}
+
+function revealCard() {
+  if (!running || mode !== "telepathy" || answered) return;
+  revealed = true;
+  $("cardDisplay").textContent = symbols[targets[trial]].value;
+  $("cardDisplay").classList.remove("hidden");
+  $("stageNote").textContent = "Sender: focus on this symbol. When ready, hide it.";
+  $("feedback").className = "feedback info";
+  $("feedback").textContent = "Card revealed to the sender. Press Hide card when the receiver is ready.";
+  $("revealBtn").textContent = "Hide card";
+  $("revealBtn").onclick = hideCard;
+}
+
+function hideCard() {
+  if (!running || answered) return;
+  revealed = false;
+  $("cardDisplay").textContent = "✧";
+  $("cardDisplay").classList.add("hidden");
+  $("stageNote").textContent = "Card hidden. Receiver, make your guess.";
+  $("feedback").textContent = "The sender's card is hidden. The receiver can now guess.";
+  $("revealBtn").disabled = true;
+  $("revealBtn").textContent = "Reveal card";
+  $("revealBtn").onclick = revealCard;
+}
+
+function renderGuesses() {
+  const grid = $("guessGrid");
+  grid.innerHTML = "";
+  symbols.forEach((symbol, index) => {
+    const button = document.createElement("button");
+    button.className = "symbol-choice";
+    button.innerHTML = `<span>${symbol.value}</span><small>${symbol.name}</small>`;
+    button.disabled = !running || answered;
+    button.addEventListener("click", () => submitGuess(index));
+    grid.appendChild(button);
+  });
+}
+
+function submitGuess(index) {
+  if (!running || answered) return;
+
+  if (mode === "telepathy" && revealed) {
+    $("feedback").className = "feedback info";
+    $("feedback").textContent = "Hide the card before the receiver makes a guess.";
+    return;
+  }
+
+  guesses[trial] = index;
+  answered = true;
+  stopTimer();
+
+  if (mode === "precognition") {
+    $("cardDisplay").textContent = symbolValue(index);
+    $("cardDisplay").classList.remove("hidden");
+    $("stageNote").textContent = "Prediction recorded. Continue predicting the sequence.";
+    $("feedback").className = "feedback info";
+    $("feedback").textContent = `Prediction ${trial + 1} recorded: ${symbols[index].name}. The future target is still unknown.`;
+    correct = 0;
+  } else {
+    const target = targets[trial];
+    const hit = index === target;
+    if (hit) correct++;
+    $("feedback").className = hit ? "feedback good" : "feedback bad";
+    $("feedback").textContent = hit
+      ? `✓ Correct! The target was ${symbols[target].name} ${symbols[target].value}.`
+      : `✕ Not a match. Your guess: ${symbols[index].name}. Target: ${symbols[target].name} ${symbols[target].value}.`;
+    $("cardDisplay").textContent = symbols[target].value;
+    $("cardDisplay").classList.remove("hidden");
+    $("stageNote").textContent = "Target revealed.";
+  }
+
+  document.querySelectorAll(".symbol-choice").forEach((button, i) => {
+    button.disabled = true;
+    if (i === index) button.classList.add("selected");
+  });
+
+  $("revealBtn").disabled = true;
+  $("nextBtn").disabled = false;
+  $("nextBtn").textContent = trial === targets.length - 1 && mode !== "precognition"
+    ? "Finish experiment" : trial === Number($("trialCount").value) - 1
+    ? "Finish experiment" : "Next trial →";
+
+  updateStats();
+  updateProgress();
+}
+
+function symbolValue(index) {
+  return symbols[index].value;
+}
+
+function nextTrial() {
+  if (!running || !answered) return;
+  stopTimer();
+
+  const count = Number($("trialCount").value);
+  if (trial >= count - 1) {
+    finishTest();
+    return;
+  }
+
+  trial++;
+  if (mode === "precognition") {
+    prepareTrial();
+    $("stageNote").textContent = `Prediction ${trial + 1} of ${count}. The target sequence has not been generated yet.`;
+    $("feedback").textContent = "Choose your next prediction.";
+  } else {
+    prepareTrial();
+  }
+  updateProgress();
+  startTimer();
+}
+
+function finishTest() {
+  stopTimer();
+  if (mode === "precognition") {
+    targets = makeDeck(guesses.length);
+    correct = guesses.reduce((sum, guess, i) => sum + (guess === targets[i] ? 1 : 0), 0);
+    $("cardDisplay").textContent = "✓";
+    $("cardDisplay").classList.add("hidden");
+    $("stageLabel").textContent = "Sequence complete";
+    $("stageNote").textContent = "Your predictions have been compared with the generated sequence.";
+    const comparison = guesses.map((g, i) =>
+      `${i + 1}. ${symbols[g].value} ${g === targets[i] ? "✓" : "✕"}`
+    ).join("   ");
+    $("feedback").className = "feedback info";
+    $("feedback").textContent = `Sequence revealed: ${targets.map(t => symbols[t].value).join(" ")}. Your predictions: ${guesses.map(g => symbols[g].value).join(" ")}.`;
+  }
+
+  running = false;
+  answered = true;
+  const count = guesses.length;
+  const percent = count ? Math.round(correct / count * 100) : 0;
+
+  $("startBtn").disabled = false;
+  $("startBtn").textContent = "Start another experiment";
+  $("trialCount").disabled = false;
+  $("deckMode").disabled = false;
+  $("timerLength").disabled = false;
+  $("nextBtn").disabled = true;
+  $("revealBtn").disabled = true;
+  $("guessGrid").querySelectorAll("button").forEach(b => b.disabled = true);
+
+  $("feedback").className = "feedback info";
+  $("feedback").textContent += `  Experiment complete: ${correct} correct out of ${count} (${percent}%).`;
+
+  $("stageLabel").textContent = "Experiment completed";
+  $("stageNote").textContent = "Your session results have been saved.";
+  saveHistory({
+    mode: modes[mode].title,
+    correct,
+    total: count,
+    accuracy: percent,
+    date: new Date().toLocaleString()
+  });
+  updateStats();
+  updateProgress(true);
+}
+
+function resetTest() {
+  stopTimer();
+  running = false;
+  answered = false;
+  revealed = false;
+  targets = [];
+  guesses = [];
+  trial = 0;
+  correct = 0;
+
+  $("startBtn").disabled = false;
+  $("startBtn").textContent = "Start experiment";
+  $("trialCount").disabled = false;
+  $("deckMode").disabled = false;
+  $("timerLength").disabled = false;
+  $("revealBtn").disabled = true;
+  $("revealBtn").textContent = "Reveal card";
+  $("revealBtn").onclick = revealCard;
+  $("nextBtn").disabled = true;
+  $("nextBtn").textContent = "Next trial →";
+  $("cardDisplay").textContent = "✧";
+  $("cardDisplay").classList.add("hidden");
+  $("stageLabel").textContent = modes[mode].label;
+  $("stageNote").textContent = "Start a test to begin.";
+  $("guessTitle").textContent = modes[mode].guess;
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "Your experiment results will appear here.";
+  $("timerText").textContent = "Timer off";
+  renderGuesses();
+  updateStats();
+  updateProgress();
+}
+
+function updateStats() {
+  const total = guesses.length;
+  const percent = total ? Math.round(correct / total * 100) : 0;
+  $("score").textContent = correct;
+  $("accuracy").textContent = percent + "%";
+  $("completed").textContent = total;
+}
+
+function updateProgress(finished = false) {
+  const count = Number($("trialCount").value);
+  const done = finished ? count : guesses.length;
+  $("progressText").textContent = `Trial ${finished ? count : Math.min(trial + 1, count)} of ${count}`;
+  $("progressBar").style.width = (done / count * 100) + "%";
+}
+
+function startTimer() {
+  stopTimer();
+  secondsLeft = Number($("timerLength").value);
+  if (!running || secondsLeft <= 0) {
+    $("timerText").textContent = "Timer off";
+    return;
+  }
+  $("timerText").textContent = `${secondsLeft}s`;
+  timer = setInterval(() => {
+    secondsLeft--;
+    $("timerText").textContent = `${secondsLeft}s`;
+    if (secondsLeft <= 0) {
+      stopTimer();
+      if (!answered) {
+        const guess = randomSymbol();
+        submitGuess(guess);
+        $("feedback").textContent += " (Time expired; a random guess was recorded.)";
+      }
     }
-
-    return `<svg viewBox="0 0 100 100">${drawing}</svg>`;
+  }, 1000);
 }
-
-// ======================================
-// REFERENCE
-// ======================================
-
-function buildReference() {
-
-    const grid=document.getElementById("referenceGrid");
-
-    symbols.forEach((symbol,index)=>{
-
-        const item=document.createElement("div");
-
-        item.className="reference-item";
-
-        item.innerHTML=`
-            <div class="reference-card">
-                ${symbolSVG(index)}
-            </div>
-            ${symbol}
-        `;
-
-        grid.appendChild(item);
-    });
-}
-
-buildReference();
-
-// ======================================
-// NAVIGATION
-// ======================================
-
-function switchMode(mode,button) {
-
-    if(activeTimer) stopTimer();
-
-    document.querySelectorAll(".tab").forEach(tab=>{
-        tab.classList.remove("active");
-    });
-
-    button.classList.add("active");
-
-    ["telepathy","clairvoyance","precognition"].forEach(id=>{
-        document.getElementById(id).classList.add("hidden");
-    });
-
-    document.getElementById(mode).classList.remove("hidden");
-}
-
-// ======================================
-// DECK GENERATOR
-// ======================================
-
-function generateTargets(total) {
-
-    if(document.getElementById("deckType").value==="standard") {
-
-        const deck=[];
-
-        for(let i=0;i<5;i++) {
-            for(let j=0;j<5;j++) deck.push(j);
-        }
-
-        for(let i=deck.length-1;i>0;i--) {
-
-            const j=Math.floor(Math.random()*(i+1));
-
-            [deck[i],deck[j]]=[deck[j],deck[i]];
-        }
-
-        return deck.slice(0,total);
-    }
-
-    return Array.from(
-        {length:total},
-        ()=>Math.floor(Math.random()*5)
-    );
-}
-
-function randomSymbol() {
-    return Math.floor(Math.random()*5);
-}
-
-// ======================================
-// STATS DISPLAY
-// ======================================
-
-function updateStats(prefix,position,total,score) {
-
-    const percentage=position===0
-        ?0
-        :Math.round(score/position*100);
-
-    document.getElementById(prefix+"Progress").textContent=
-        Math.min(position+1,total)+"/"+total;
-
-    document.getElementById(prefix+"Score").textContent=score;
-
-    document.getElementById(prefix+"Accuracy").textContent=
-        percentage+"%";
-
-    document.getElementById(prefix+"Bar").style.width=
-        position/total*100+"%";
-}
-
-// ======================================
-// TIMER
-// ======================================
-
-let activeTimer=null;
-let timerCallback=null;
 
 function stopTimer() {
-
-    if(activeTimer) clearInterval(activeTimer);
-
-    activeTimer=null;
-    timerCallback=null;
+  if (timer) clearInterval(timer);
+  timer = null;
 }
 
-function startTimer(element,callback) {
-
-    stopTimer();
-
-    if(!document.getElementById("timerEnabled").checked) {
-
-        element.classList.add("hidden");
-        return;
-    }
-
-    let seconds=Number(
-        document.getElementById("timerSeconds").value
-    );
-
-    timerCallback=callback;
-
-    element.classList.remove("hidden");
-
-    function tick() {
-
-        element.textContent="⏱ "+seconds+" seconds";
-
-        element.classList.toggle("warning",seconds<=5);
-
-        if(seconds<=0) {
-
-            const action=timerCallback;
-
-            stopTimer();
-
-            element.textContent="Time expired";
-
-            if(action) action();
-
-            return;
-        }
-
-        seconds--;
-    }
-
-    tick();
-
-    activeTimer=setInterval(tick,1000);
+function saveHistory(item) {
+  history.unshift(item);
+  history = history.slice(0, 30);
+  localStorage.setItem("zenerHistory", JSON.stringify(history));
+  renderHistory();
 }
 
-// ======================================
-// POPUP SYSTEM
-// ======================================
-
-let popupAction=null;
-
-function showPopup({
-    title="Experiment Result",
-    correct=false,
-    guess=null,
-    target=null,
-    message="",
-    extra="",
-    action=null,
-    buttonText="Continue"
-}) {
-
-    const modal=document.getElementById("answerModal");
-
-    document.getElementById("modalTitle").textContent=title;
-
-    const result=document.getElementById("modalResult");
-
-    result.className="modal-result";
-
-    if(correct===true) {
-        result.classList.add("correct");
-        result.textContent="✓ CORRECT!";
-    } else if(correct===false) {
-        result.classList.add("incorrect");
-        result.textContent="✕ INCORRECT";
-    } else {
-        result.textContent=message;
-    }
-
-    const symbol=document.getElementById("modalSymbol");
-
-    if(target!==null && target!==undefined) {
-
-        symbol.innerHTML=symbolSVG(target);
-        symbol.classList.remove("hidden");
-
-    } else {
-        symbol.classList.add("hidden");
-    }
-
-    let info="";
-
-    if(guess!==null && guess!==undefined) {
-        info+=`Your guess: <b>${symbols[guess]}</b><br>`;
-    }
-
-    if(target!==null && target!==undefined) {
-        info+=`Correct answer: <b>${symbols[target]}</b><br>`;
-    }
-
-    info+=message;
-
-    document.getElementById("modalInfo").innerHTML=info;
-
-    document.getElementById("modalExtra").innerHTML=extra;
-
-    const button=document.getElementById("modalContinue");
-
-    button.textContent=buttonText;
-
-    popupAction=action;
-
-    button.onclick=()=>{
-
-        const next=popupAction;
-
-        popupAction=null;
-
-        modal.classList.add("hidden");
-
-        if(next) next();
-    };
-
-    modal.classList.remove("hidden");
-
-    button.focus();
+function renderHistory() {
+  const list = $("historyList");
+  if (!history.length) {
+    list.textContent = "No completed experiments yet.";
+    return;
+  }
+  list.innerHTML = "";
+  history.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+    const left = document.createElement("span");
+    const right = document.createElement("strong");
+    left.textContent = `${item.mode} · ${item.date}`;
+    right.textContent = `${item.correct}/${item.total} (${item.accuracy}%)`;
+    row.append(left, right);
+    list.appendChild(row);
+  });
 }
 
-// ======================================
-// STATISTICAL ANALYSIS
-// ======================================
-
-function combination(n,k) {
-
-    if(k<0 || k>n) return 0;
-
-    k=Math.min(k,n-k);
-
-    let result=1;
-
-    for(let i=1;i<=k;i++) {
-        result=result*(n-k+i)/i;
-    }
-
-    return result;
-}
-
-function binomialProbability(score,total) {
-
-    let probability=0;
-
-    for(let x=score;x<=total;x++) {
-
-        probability+=
-            combination(total,x)*
-            Math.pow(.2,x)*
-            Math.pow(.8,total-x);
-    }
-
-    return Math.min(1,probability);
-}
-
-function probabilityLabel(value) {
-
-    if(value<0.000001) {
-        return (value*100).toExponential(2)+"%";
-    }
-
-    return (value*100).toFixed(4)+"%";
-}
-
-function statisticalReport(score,total) {
-
-    const p=binomialProbability(score,total);
-
-    const interpretation=p<.05
-        ?"Unusual under the random-guessing model."
-        :"Not unusual under the random-guessing model.";
-
-    return `
-        <div class="notice">
-            <b>Statistical Analysis</b><br>
-            Score: ${score}/${total}<br>
-            Accuracy: ${Math.round(score/total*100)}%<br>
-            Expected chance accuracy: 20%<br>
-            Probability of this score or better by chance:
-            <b>${probabilityLabel(p)}</b><br>
-            ${interpretation}
-            <br>
-            This probability is not the probability that psychic
-            ability is real.
-        </div>
-    `;
-}
-
-// ======================================
-// LOCAL STORAGE HISTORY
-// ======================================
-
-const STORAGE_KEY="zenerESPCompactHistory";
-
-let historyData=[];
-
-try {
-
-    const stored=JSON.parse(
-        localStorage.getItem(STORAGE_KEY)||"[]"
-    );
-
-    if(Array.isArray(stored)) historyData=stored;
-
-} catch(error) {
-    console.warn("History could not be loaded.",error);
-}
-
-function saveHistory() {
-
-    try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(historyData)
-        );
-    } catch(error) {
-        console.warn("Could not save history.",error);
-    }
-}
-
-function addHistory(mode,targets,guesses) {
-
-    const score=targets.filter(
-        (target,index)=>target===guesses[index]
-    ).length;
-
-    const entry={
-        date:new Date().toISOString(),
-        mode:mode,
-        score:score,
-        total:targets.length,
-        accuracy:Math.round(score/targets.length*100),
-        pValue:binomialProbability(score,targets.length),
-        deck:document.getElementById("deckType").value,
-        targets:targets.slice(),
-        guesses:guesses.slice()
-    };
-
-    historyData.push(entry);
-
-    saveHistory();
-    updateHistory();
-
-    return entry;
-}
-
-function updateHistory() {
-
-    const totalTests=historyData.length;
-
-    const totalGuesses=historyData.reduce(
-        (sum,item)=>sum+item.total,0
-    );
-
-    const totalCorrect=historyData.reduce(
-        (sum,item)=>sum+item.score,0
-    );
-
-    document.getElementById("totalTests").textContent=totalTests;
-
-    document.getElementById("totalGuesses").textContent=totalGuesses;
-
-    document.getElementById("overallAccuracy").textContent=
-        totalGuesses
-        ?Math.round(totalCorrect/totalGuesses*100)+"%"
-        :"0%";
-
-    const list=document.getElementById("historyList");
-
-    list.innerHTML="";
-
-    if(!historyData.length) {
-
-        list.innerHTML="<li>No experiments completed.</li>";
-
-        return;
-    }
-
-    historyData.slice().reverse().forEach(item=>{
-
-        const li=document.createElement("li");
-
-        li.className="history-entry";
-
-        li.innerHTML=`
-            <b>${item.mode}</b>:
-            ${item.score}/${item.total} correct
-            (${item.accuracy}%)
-            <small>
-                ${new Date(item.date).toLocaleString()}
-                · Chance probability: ${probabilityLabel(item.pValue)}
-            </small>
-        `;
-
-        list.appendChild(li);
-    });
+function exportHistory() {
+  if (!history.length) {
+    $("feedback").className = "feedback info";
+    $("feedback").textContent = "There are no completed sessions to export.";
+    return;
+  }
+  const rows = [
+    ["Mode","Correct","Total","Accuracy","Date"],
+    ...history.map(item => [item.mode,item.correct,item.total,item.accuracy + "%",item.date])
+  ];
+  const csv = rows.map(row => row.map(value =>
+    '"' + String(value).replace(/"/g, '""') + '"'
+  ).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "zener-experiment-history.csv";
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function clearHistory() {
-
-    if(!confirm("Clear all experiment history?")) return;
-
-    historyData=[];
-
-    saveHistory();
-    updateHistory();
+  if (!confirm("Clear all saved experiment history?")) return;
+  history = [];
+  localStorage.removeItem("zenerHistory");
+  renderHistory();
 }
 
-updateHistory();
-
-// ======================================
-// CSV EXPORT
-// ======================================
-
-function exportCSV() {
-
-    if(!historyData.length) {
-        alert("No results available.");
-        return;
-    }
-
-    const rows=[[
-        "Date","Test","Deck","Card",
-        "Target","Guess","Correct",
-        "Score","Accuracy","Chance Probability"
-    ]];
-
-    historyData.forEach(item=>{
-
-        item.targets.forEach((target,index)=>{
-
-            rows.push([
-                item.date,
-                item.mode,
-                item.deck,
-                index+1,
-                symbols[target],
-                symbols[item.guesses[index]],
-                target===item.guesses[index]?"Yes":"No",
-                item.score+"/"+item.total,
-                item.accuracy+"%",
-                item.pValue
-            ]);
-        });
-    });
-
-    const csv=rows.map(row=>
-        row.map(value=>
-            '"'+String(value).replace(/"/g,'""')+'"'
-        ).join(",")
-    ).join("\r\n");
-
-    const blob=new Blob(
-        ["\uFEFF"+csv],
-        {type:"text/csv;charset=utf-8"}
-    );
-
-    const url=URL.createObjectURL(blob);
-
-    const link=document.createElement("a");
-
-    link.href=url;
-    link.download="zener_experiment_results.csv";
-
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-
-    URL.revokeObjectURL(url);
-}
-
-// ======================================
-// FINISH EXPERIMENT
-// ======================================
-
-function finishExperiment(mode,targets,guesses) {
-
-    stopTimer();
-
-    const score=targets.filter(
-        (target,index)=>target===guesses[index]
-    ).length;
-
-    const entry=addHistory(mode,targets,guesses);
-
-    showPopup({
-        title:mode+" Completed",
-        message:`Final score: ${score}/${targets.length}<br>
-        Accuracy: ${entry.accuracy}%`,
-        extra:statisticalReport(score,targets.length),
-        buttonText:"Finish",
-        action:()=>{}
-    });
-}
-
-// ======================================
-// TELEPATHY
-// ======================================
-
-let tTargets=[];
-let tGuesses=[];
-let tPosition=0;
-let tScore=0;
-let tLocked=false;
-
-function startTelepathy() {
-
-    stopTimer();
-
-    const total=Number(
-        document.getElementById("telepathyLength").value
-    );
-
-    tTargets=generateTargets(total);
-    tGuesses=[];
-    tPosition=0;
-    tScore=0;
-    tLocked=false;
-
-    document.getElementById("telepathySetup").classList.add("hidden");
-    document.getElementById("telepathyGame").classList.remove("hidden");
-
-    document.getElementById("tReceiver").classList.add("hidden");
-
-    document.getElementById("tSender").classList.remove("hidden");
-
-    hideCard(document.getElementById("tCard"));
-
-    updateStats("t",0,total,0);
-}
-
-function revealTelepathy() {
-
-    showCard(
-        document.getElementById("tCard"),
-        tTargets[tPosition]
-    );
-
-    document.getElementById("tSender").innerHTML=`
-        <p><b>Sender:</b> Memorize the target symbol.</p>
-        <button class="primary" onclick="beginReceiver()">
-            Hide Card & Hand to Receiver
-        </button>
-    `;
-}
-
-function beginReceiver() {
-
-    hideCard(document.getElementById("tCard"));
-
-    document.getElementById("tSender").classList.add("hidden");
-    document.getElementById("tReceiver").classList.remove("hidden");
-
-    tLocked=false;
-
-    makeChoices(
-        document.getElementById("tChoices"),
-        selectTelepathy
-    );
-
-    startTimer(
-        document.getElementById("tTimer"),
-        ()=>selectTelepathy(randomSymbol(),true)
-    );
-}
-
-function selectTelepathy(guess,timeout=false) {
-
-    if(tLocked) return;
-
-    tLocked=true;
-    stopTimer();
-
-    const target=tTargets[tPosition];
-
-    tGuesses.push(guess);
-
-    const correct=guess===target;
-
-    if(correct) tScore++;
-
-    document.querySelectorAll("#tChoices button").forEach(button=>{
-        button.disabled=true;
-    });
-
-    updateStats("t",tPosition+1,tTargets.length,tScore);
-
-    showPopup({
-        title:"Telepathy Result",
-        correct:correct,
-        guess:guess,
-        target:target,
-        message:timeout?"Time expired. A random guess was recorded.":"",
-        action:nextTelepathy
-    });
-}
-
-function nextTelepathy() {
-
-    tPosition++;
-
-    if(tPosition>=tTargets.length) {
-
-        document.getElementById("tSender").classList.add("hidden");
-        document.getElementById("tReceiver").classList.add("hidden");
-
-        finishExperiment("Telepathy",tTargets,tGuesses);
-
-        return;
-    }
-
-    hideCard(document.getElementById("tCard"));
-
-    document.getElementById("tReceiver").classList.add("hidden");
-    document.getElementById("tSender").classList.remove("hidden");
-
-    document.getElementById("tSender").innerHTML=`
-        <p><b>Sender:</b> View the next target.</p>
-        <button class="primary" onclick="revealTelepathy()">
-            Reveal Target
-        </button>
-    `;
-
-    updateStats("t",tPosition,tTargets.length,tScore);
-}
-
-// ======================================
-// CLAIRVOYANCE
-// ======================================
-
-let cTargets=[];
-let cGuesses=[];
-let cPosition=0;
-let cScore=0;
-let cLocked=false;
-
-function startClairvoyance() {
-
-    stopTimer();
-
-    const total=Number(
-        document.getElementById("clairvoyanceLength").value
-    );
-
-    cTargets=generateTargets(total);
-    cGuesses=[];
-    cPosition=0;
-    cScore=0;
-    cLocked=false;
-
-    document.getElementById("clairvoyanceSetup").classList.add("hidden");
-    document.getElementById("clairvoyanceGame").classList.remove("hidden");
-
-    updateStats("c",0,total,0);
-
-    makeChoices(
-        document.getElementById("cChoices"),
-        selectClairvoyance
-    );
-
-    startTimer(
-        document.getElementById("cTimer"),
-        ()=>selectClairvoyance(randomSymbol(),true)
-    );
-}
-
-function selectClairvoyance(guess,timeout=false) {
-
-    if(cLocked) return;
-
-    cLocked=true;
-    stopTimer();
-
-    const target=cTargets[cPosition];
-
-    cGuesses.push(guess);
-
-    const correct=guess===target;
-
-    if(correct) cScore++;
-
-    document.querySelectorAll("#cChoices button").forEach(button=>{
-        button.disabled=true;
-    });
-
-    updateStats("c",cPosition+1,cTargets.length,cScore);
-
-    showPopup({
-        title:"Clairvoyance Result",
-        correct:correct,
-        guess:guess,
-        target:target,
-        message:timeout?"Time expired. A random guess was recorded.":"",
-        action:nextClairvoyance
-    });
-}
-
-function nextClairvoyance() {
-
-    cPosition++;
-
-    if(cPosition>=cTargets.length) {
-
-        finishExperiment("Clairvoyance",cTargets,cGuesses);
-
-        return;
-    }
-
-    cLocked=false;
-
-    updateStats("c",cPosition,cTargets.length,cScore);
-
-    makeChoices(
-        document.getElementById("cChoices"),
-        selectClairvoyance
-    );
-
-    startTimer(
-        document.getElementById("cTimer"),
-        ()=>selectClairvoyance(randomSymbol(),true)
-    );
-}
-
-// ======================================
-// PRECOGNITION
-// ======================================
-
-let pPredictions=[];
-let pTargets=[];
-let pLength=10;
-let pLocked=false;
-
-function startPrecognition() {
-
-    stopTimer();
-
-    pLength=Number(
-        document.getElementById("precognitionLength").value
-    );
-
-    pPredictions=Array(pLength).fill(null);
-    pTargets=[];
-    pLocked=false;
-
-    document.getElementById("precognitionSetup").classList.add("hidden");
-    document.getElementById("precognitionGame").classList.remove("hidden");
-
-    document.getElementById("submitPredictions").disabled=false;
-
-    buildPredictionSlots();
-
-    startTimer(
-        document.getElementById("pTimer"),
-        submitTimedPredictions
-    );
-}
-
-function buildPredictionSlots() {
-
-    const container=document.getElementById("predictionSlots");
-
-    container.innerHTML="";
-
-    for(let i=0;i<pLength;i++) {
-
-        const slot=document.createElement("div");
-
-        slot.className="sequence-slot";
-
-        const select=document.createElement("select");
-
-        select.innerHTML=`
-            <option value="">?</option>
-            ${symbols.map((symbol,index)=>
-                `<option value="${index}">${symbol}</option>`
-            ).join("")}
-        `;
-
-        select.onchange=()=>{
-            pPredictions[i]=select.value===""
-                ?null
-                :Number(select.value);
-        };
-
-        slot.appendChild(select);
-
-        container.appendChild(slot);
-    }
-}
-
-function submitTimedPredictions() {
-
-    pPredictions=pPredictions.map(value=>
-        value===null?randomSymbol():value
-    );
-
-    submitPrecognition(true);
-}
-
-function submitPrecognition(timeout=false) {
-
-    if(pLocked) return;
-
-    if(pPredictions.some(value=>value===null)) {
-
-        if(!timeout) {
-            alert("Please complete every prediction.");
-            return;
-        }
-    }
-
-    pLocked=true;
-    stopTimer();
-
-    // Targets are generated after predictions are finalized.
-    pTargets=generateTargets(pLength);
-
-    document.getElementById("submitPredictions").disabled=true;
-
-    let score=0;
-
-    const resultCards=[];
-
-    pTargets.forEach((target,index)=>{
-
-        const correct=target===pPredictions[index];
-
-        if(correct) score++;
-
-        resultCards.push(`
-            <span style="
-                display:inline-flex;
-                width:35px;
-                height:35px;
-                margin:2px;
-                align-items:center;
-                justify-content:center;
-                background:${correct?"#164d3b":"#512734"};
-                border-radius:5px;
-            ">
-                ${correct?"✓":"✕"}
-            </span>
-        `);
-    });
-
-    const guesses=pPredictions.slice();
-
-    const entry=addHistory(
-        "Precognition",
-        pTargets,
-        guesses
-    );
-
-    showPopup({
-        title:"Precognition Results",
-        message:`
-            Your predictions: ${score}/${pLength}<br>
-            Accuracy: ${entry.accuracy}%
-            ${timeout?"<br>Time expired. Missing predictions were randomized.":""}
-        `,
-        extra:`
-            <div style="margin:10px 0">
-                ${resultCards.join("")}
-            </div>
-            <div style="font-size:11px;color:#a0abc0">
-                Green = correct · Red = incorrect
-            </div>
-            ${statisticalReport(score,pLength)}
-        `,
-        buttonText:"Finish",
-        action:()=>{}
-    });
-}
-
-// ======================================
-// POPUP KEYBOARD CONTROL
-// ======================================
-
-document.addEventListener("keydown",event=>{
-
-    const modal=document.getElementById("answerModal");
-
-    if(!modal.classList.contains("hidden") && event.key==="Enter") {
-        document.getElementById("modalContinue").click();
-    }
+$("trialCount").addEventListener("change", () => {
+  $("modeCount").textContent = $("trialCount").value + " trials";
+  updateProgress();
+});
+$("deckMode").addEventListener("change", () => {
+  $("feedback").textContent = $("deckMode").value === "balanced"
+    ? "Balanced deck selected: five copies of each symbol."
+    : "Independent random selection selected: each trial is drawn separately.";
 });
 
-// ======================================
-// INITIALIZE
-// ======================================
-
-updateHistory();
-
+renderGuesses();
+renderHistory();
+updateStats();
+updateProgress();
 </script>
-
 </body>
 </html>
