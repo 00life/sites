@@ -12,3 +12,4 @@ https://00life.github.io/sites/soundboard/ #(Soundboard for Speaking Events) <br
 https://00life.github.io/sites/hypnosis_studio/ #(Hypnotism tools) <br>
 https://00life.github.io/sites/hallpass/ #(Hallpass for schools) <br>
 https://00life.github.io/sites/mp3alarm/ #(MP3 alarm or countdown) <br>
+https://00life.github.io/sites/psychic/ #(test psychic abilities) <br>
